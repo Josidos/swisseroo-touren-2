@@ -44,7 +44,7 @@ img.capa.ver{opacity:1}
 header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
   padding:max(18px,env(safe-area-inset-top)) clamp(18px,3vw,40px) 18px;pointer-events:none;
   background:linear-gradient(#0a0d0fb8,#0a0d0f00)}
-.marca{font-family:ArchivoAncha;font-size:15px;letter-spacing:.2em}
+.marca{font-family:ArchivoAncha,Arial,sans-serif;font-size:15px;letter-spacing:.2em}
 .marca span{color:var(--oro)}
 .partido{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);text-align:right}
 .partido b{color:var(--hueso);font-weight:600}
@@ -52,7 +52,7 @@ header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-conten
 #portada{position:fixed;z-index:4;left:0;right:0;text-align:center;top:50%;transform:translateY(-50%);padding:0 20px;
   transition:opacity .35s,transform .35s;pointer-events:none}
 #portada.fuera{opacity:0;transform:translateY(calc(-50% - 14px))}
-#portada h1{font-family:ArchivoAncha;font-size:clamp(34px,5vw,76px);line-height:1;letter-spacing:.02em;word-spacing:.14em;text-transform:uppercase;
+#portada h1{font-family:ArchivoAncha,Arial,sans-serif;font-size:clamp(34px,5vw,76px);line-height:1;letter-spacing:.02em;word-spacing:.14em;text-transform:uppercase;
   text-shadow:0 4px 30px #000c}
 #portada h1 em{font-style:normal;color:var(--oro)}
 #baja{position:fixed;z-index:4;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);
@@ -81,7 +81,7 @@ header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-conten
 #capsula.ver{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #capsula.solo{padding:12px 26px;text-align:center}
 #capsula .txt{display:flex;flex-direction:column;gap:3px}
-#capsula .a{font-family:ArchivoAncha;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+#capsula .a{font-family:ArchivoAncha,Arial,sans-serif;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
 #capsula .b{font-size:13px;color:var(--gris);font-weight:600;letter-spacing:.04em}
 #capsula .b b{color:var(--oro);font-weight:600}
 #capsula .pista{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);padding-right:14px}
@@ -114,9 +114,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 <script>
 // 19-nov, "carga instantánea": todo lo que hace falta para empezar se pide YA y a la vez (antes iba en fila: info, luego
 // geo, luego el vídeo de la entrada), y solo de la copia que toca (el móvil pedía también la del ordenador).
-(function(){var P=innerWidth/innerHeight<0.8?"mov":"esc",V={esc:"ec28c29a3c",mov:"2026ed5c50"},
+(function(){var P=innerWidth/innerHeight<0.8?"mov":"esc",V={esc:"6e676a33fe",mov:"b1257e8d8d"},
   // 1-dic: la entrada de uno de cada dos fotogramas (hornear_v2.py): e = HEVC, h = H.264. Huellas de <plano>/v2.json
-  V2={mov:{e:"d262e692d8",h:"d2a2aee13c"},esc:{e:"cb71952dbb",h:"efc57cfb6e"}};
+  V2={mov:{e:"50888aafbb",h:"a428dc55d7"},esc:{e:"3bd4a12d0b",h:"cfe58fec19"}};
   var w=window.__pre={P:P,V:V,V2:V2,info:fetch(P+"/info.json?v="+(P==="mov"?7:5)),geo:fetch(P+"/geo.json?v=6")};
   // 24-nov: la entrada va en un hilo aparte (intro_w.js), que empieza a bajar YA, antes de que exista la página
   // 8-dic: con el hilo WebGL cada fotograma se guarda ya al tamaño del lienzo (no al del video), asi que la ventana se
@@ -153,8 +153,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
   <canvas id="lienzoW"></canvas>
   <img class="capa ver" id="poster" alt="" fetchpriority="high">
   <script>(function(){var i=document.getElementById("poster"),m=innerWidth/innerHeight<0.8;
-    i.onerror=function(){if(m){m=false;i.src="esc/intro/f0001.webp?v=5";}};
-    i.src=(m?"mov":"esc")+"/intro/f0001.webp?v=5";})();</script>
+    i.onerror=function(){if(m){m=false;i.src="esc/intro/f0001.webp?v=8";}};
+    i.src=(m?"mov":"esc")+"/intro/f0001.webp?v=8";})();</script>
   <img class="capa" id="base" alt="">
   <canvas id="marco"></canvas>
   <canvas id="gl"></canvas>
@@ -164,7 +164,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 
 <header>
   <div class="marca">Stadion <span>Auenfels</span></div>
-  <div class="partido"><b>Swisseroo</b> · Joss Schürmann</div>
+  <div class="partido"><b>Swisseroo</b></div>
 </header>
 
 <div id="portada">
@@ -211,12 +211,12 @@ let BUT = null;                                     // butacas de cada vista de 
 // 1-dic, Alex: nada se marca libre si al tocarlo lleva a la vista de OTRA butaca. Libre = la que tiene su propio vuelo y
 // panorámica (rep vacío o ella misma). Los datos ya vienen así (montar3.py); esto lo asegura aunque se cuele uno viejo.
 const propia = s => { const q = info.seat[s]; return !!q && (q.rep == null || String(q.rep) === String(s)); };
-const pedirButacas = () => BUT || (BUT = fetch("butacas.json?v=6").then(r => r.json()).then(d => {
+const pedirButacas = () => BUT || (BUT = fetch("sektor-107.json").then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch("butacas.json?v=6").then(r => r.json())).then(d => {
   for (const s in d.asientos) if (d.asientos[s][4] && !propia(s)) d.asientos[s][4] = 0; return d; }));
 const AR = info.ancho / info.alto;
 
 function encaje() {           // la imagen cubre la pantalla: escala y desplazamiento en píxeles CSS
-  const w = innerWidth, h = escena.clientHeight, s = Math.max(w / info.ancho, h / info.alto);
+  const w = innerWidth, h = escena.clientHeight, s = (estado === "pista" ? Math.min : Math.max)(w / info.ancho, h / info.alto);
   return {s, x: (w - info.ancho * s) / 2, y: (h - info.alto * s) / 2, w, h};
 }
 function aUV(cx, cy) { const e = encaje(); return [(cx - e.x) / (info.ancho * e.s), (cy - e.y) / (info.alto * e.s)]; }
@@ -292,7 +292,7 @@ function pintarIntro() {
 //      (51 MB) pedidas de grueso a fino: al deslizar faltaba el fotograma y se enseñaba otro. Ahora es H.264 (GOP 12, sin
 //      B-frames, hornear_intro.py) en un solo fichero que llega en streaming en el orden del scroll, y la tarjeta gráfica lo
 //      decodifica con WebCodecs alrededor del cursor. Sin WebCodecs, o si algo falla, las webp de antes (?novid=1 lo fuerza).
-const VIDV = (PRE.V || {esc:"ec28c29a3c", mov:"2026ed5c50"})[P];      // huella del vídeo de cada copia: la URL cambia con el contenido (Cloudflare guarda /esc 4 h)
+const VIDV = (PRE.V || {esc:"6e676a33fe", mov:"b1257e8d8d"})[P];      // huella del vídeo de cada copia: la URL cambia con el contenido (Cloudflare guarda /esc 4 h)
 let WKo = null, WKs = {listos: -1, cache: 0};      // el hilo de la entrada (24-nov) y lo último que ha contado
 let VM = 0, VI = null;          // VM: 0 decidiendo, 1 vídeo, 2 webp
 // 20-nov: si se toca algo y aún se está bajando el final de la entrada (en el móvil son 35 MB), la entrada espera: el
@@ -304,7 +304,7 @@ const VID_OK = !/[?&]novid=1/.test(location.search) && typeof VideoDecoder === "
 function webpIntro() {
   if (VM === 2) return; VM = 2;
   const orden = [0, N - 1]; for (let paso = 16; paso >= 8;paso >>= 1) for (let k = 0; k < N; k += paso) if (!orden.includes(k)) orden.push(k);
-  const urlIntro = k => `${P}/intro/f${String(k + 1).padStart(4, "0")}.webp?v=${P === "mov" ? 7 : 5}`;
+  const urlIntro = k => `${P}/intro/f${String(k + 1).padStart(4, "0")}.webp?v=${8}`;
   let i = 0; const hilo = async () => { while (i < orden.length) { const k = orden[i++];
     try { blobs[k] = await fetch(urlIntro(k)).then(r=>r.ok?r.blob():Promise.reject()); } catch (e) {} } };
   Promise.all(Array.from({length: 6}, hilo)).then(() => introBajada());
@@ -405,6 +405,14 @@ void main(){vec2 u=vec2(v.x,1.-v.y)*esc+des;vec3 b=texture2D(tb,u).rgb;vec3 h=te
   lib+=d.r*ok;enF+=ok*step(abs(f-fila),.5)*step(.5,fila);enS+=step(abs(s-sel),.5)*step(.5,sel);}
  lib/=9.;enF/=9.;enS/=9.;
  vec3 o=mix(b,h,lib);
+ if(${P === "mov" ? "true" : "false"}){
+   vec2 px=u*vec2(1080.,1920.);
+   float y0=998.6+.112*px.x;
+   if(px.x>571. && px.x<908. && px.y>=y0 && px.y<y0+22.)
+     o=texture2D(tb,vec2(u.x,(y0+25.)/1920.)).rgb;
+ }else if(u.x>1193./2560. && u.x<1597./2560. && u.y>=1099./1440. && u.y<1131./1440.){
+   o=texture2D(tb,vec2(u.x,1138./1440.)).rgb;
+ }
  o*=mix(1.,mix(.55,1.,enF),foco);
  vec3 oro=vec3(.886,.729,.463);
  float bF=clamp(enF*(1.-enF)*4.5,0.,1.)*(1.-enS);        // la fila: cada butaca con un filo oro fino
@@ -509,7 +517,7 @@ function blobDe(url, prio) {
   return BLOBS[url];
 }
 const archivosSec = z => [`${P}/sec_${z}.webp?v=5`, `${P}/sec_${z}_hl.webp?v=5`, `${P}/sec_${z}_id.png?v=5`];
-function prepararSec(z, prio) { for (const u of archivosSec(z)) blobDe(u, prio).catch(() => {}); }
+function prepararSec(z, prio) { if (z !== "l107") return; for (const u of archivosSec(z)) blobDe(u, prio).catch(() => {}); }
 const OBRERO_IDS = (() => { try { return new Worker(URL.createObjectURL(new Blob([`
 onmessage = async e => {
   const {n, b, lib} = e.data;
@@ -597,7 +605,7 @@ function subirATiras(r, trabajos) {          // trabajos: [{t, w, h, src: ImageB
   };
   r.subida = new Promise(ok => { const paso = async () => {
     if (i < tiras.length) await una();
-    if (r.prisa) while (i < tiras.length) await una();
+    
     if (i >= tiras.length) { trabajos.forEach(j => j.src.close && j.src.close()); return ok(); }
     requestAnimationFrame(paso); }; requestAnimationFrame(paso); });
   return r.subida;
@@ -608,12 +616,12 @@ function prepSubidaSec(r) {
     subirATiras(r, [{t: r.tb, w: b.width, h: b.height, src: b}, {t: r.th, w: h.width, h: h.height, src: h}, {t: r.ti, w: r.w, h: r.h, src: new Uint8Array(r.ids.buffer)}]); }
   return r.subida;
 }
-async function subirSec(r) { prepSubidaSec(r); r.prisa = true; await r.subida; return r; }
+async function subirSec(r) { prepSubidaSec(r); await r.subida; return r; }
 function prepSubidaPano(r) {
   if (!r.t) { r.t = r.bm.map(b => texVacia(b.width, b.height)); subirATiras(r, r.bm.map((b, k) => ({t: r.t[k], w: b.width, h: b.height, src: b}))); }
   return r.subida;
 }
-async function subirPano(r) { prepSubidaPano(r); r.prisa = true; await r.subida; return r.t; }
+async function subirPano(r) { prepSubidaPano(r); await r.subida; return r.t; }
 let secZ = null, secS = null, hoverSid = 0, filaSel = 0, foco = 0, modoGL = "";
 const FILAS = new Map();             // "sección|fila" -> número (para resaltar la fila entera)
 function filaId(d) { const k = d[6] + "|" + d[1]; if (!FILAS.has(k)) FILAS.set(k, FILAS.size + 1); return FILAS.get(k); }
@@ -696,14 +704,14 @@ const prep = {n: null, el: null};             // el que espera preparado
 let quiere = null;                            // el vuelo que más probablemente viene ahora
 const videos = {}, colaV = [], activosV = new Set(), MAXV = 2;
 const PRESUP_V = (tactil || (navigator.deviceMemory || 8) <= 4) ? 170e6 : 2.2e9;    // bytes de vídeo en memoria
-function vidDe(n) { return videos[n] || (videos[n] = {n, url: `${P}/${n}.mp4?v=6`, trozos: [], bytes: 0, total: 0, blob: null, ctrl: null, prio: 0, uso: 0, urgente: false, t0: 0, b0: 0, listo: null, _ok: null}); }
+function vidDe(n) { return videos[n] || (videos[n] = {n, url: `${P}/${n}.mp4?v=9`, trozos: [], bytes: 0, total: 0, blob: null, ctrl: null, prio: 0, uso: 0, urgente: false, t0: 0, b0: 0, listo: null, _ok: null}); }
 function memV() { let m = 0; for (const n in videos) { const v = videos[n]; m += v.blob ? v.total : v.bytes; } return m; }
 function hacerSitio() {       // pasado el presupuesto, suelta los vídeos bajados que hace más que no se piden
   let m = memV(); if (m <= PRESUP_V) return;
   const l = Object.values(videos).filter(v => v.blob && v.n !== quiere && v.n !== prep.n && cineAct.src !== v.blob).sort((a, b) => a.uso - b.uso);
   for (const v of l) { if (m <= PRESUP_V) break; URL.revokeObjectURL(v.blob); m -= v.total; v.blob = null; v.bytes = 0; v.listo = null; }
 }
-function traer(n, prio = 0) {if(!["var_870","va_870","vzr_l107","vz_l107"].some(x=>String(n).includes(x)))return vidDe(n);     // 0: al final de la cola · 1: la primera de la cola · 2: ya, con toda la línea
+function traer(n, prio = 0) {if(!["var_870","va_870","vzr_l107","vz_l107"].some(x=>String(n).includes(x)))return vidDe(n); if (lumeraOhneFlug()) return vidDe(n); if (!window.MediaSource && !window.ManagedMediaSource) return vidDe(n);     // 0: al final de la cola · 1: la primera de la cola · 2: ya, con toda la línea
   const v = vidDe(n);
   if (prio > 0) v.uso = performance.now();
   if (!v.listo) v.listo = new Promise(ok => v._ok = ok);
@@ -718,7 +726,7 @@ function traer(n, prio = 0) {if(!["var_870","va_870","vzr_l107","vz_l107"].some(
   bombaV();
   return v;
 }
-function pausar(v, alFinal) {     // corta la descarga sin perder lo bajado: se reanuda desde ahí
+function pausar(v, alFinal) { if (v.ctrl && v.total && v.bytes===v.total && v.trozos.length) { v.urgente=true; return; }     // corta la descarga sin perder lo bajado: se reanuda desde ahí
   if (!v.ctrl) return;
   const c = v.ctrl; v.ctrl = null; activosV.delete(v); v.urgente = false; c.abort();
   if (v.bloque) { v.bloque = false; v.bytes = 0; v.trozos = []; }
@@ -763,12 +771,12 @@ function bajar(v) {
         v.blob = URL.createObjectURL(bl); v._ok(v.blob); if (quiere === v.n) prepararVideo(v.n); hacerSitio(); return;
       }
       const rd = r.body.getReader();
-      for (;;) { const x = await rd.read(); if (x.done) break; v.trozos.push(x.value); v.bytes += x.value.length;
+      for (;;) { const x = await rd.read(); if (ctrl.signal.aborted) return; if (x.done) break; v.trozos.push(x.value); v.bytes += x.value.length;
         if (v.vivo) v.vivo.dar(v.bytes - x.value.length, x.value); }
       if (v.total && v.bytes !== v.total) throw "corto";
       if (v.vivo) v.vivo.acabar();
       v.total = v.total || v.bytes; v.urgente = false; v.prio = 0;
-      if (enVuelo()) await new Promise(r => trasVuelo.push(r));     // (montarlo son ~60 ms del hilo principal: al aterrizar)
+      if (enVuelo() && !v.vivo && v.n !== quiere) await new Promise(r => trasVuelo.push(r));     // (montarlo son ~60 ms del hilo principal: al aterrizar)
       v.blob = URL.createObjectURL(new Blob(v.trozos, {type: "video/mp4"})); v.trozos = [];
       v._ok(v.blob);
       if (quiere === v.n) prepararVideo(v.n);
@@ -789,7 +797,7 @@ function prepararVideo(n) {       // el vuelo que viene, cargado y parado en su 
   el.src = v.blob; prep.n = n; prep.el = el;
 }
 let tPrep = 0;
-function anticipar(n, prio = 1) {if(!["var_870","va_870","vzr_l107","vz_l107"].includes(n))return;      // (con 40 ms de respiro: barrer el estadio no recarga el <video> por cada sección rozada)
+function anticipar(n, prio = 1) {if(!["var_870","va_870","vzr_l107","vz_l107"].includes(n))return; if (lumeraOhneFlug() || !["va_870","var_870","vz_l107","vzr_l107"].includes(n)) return;      // (con 40 ms de respiro: barrer el estadio no recarga el <video> por cada sección rozada)
   if (quiere && quiere !== n) { const o = videos[quiere]; if (o && !o.blob && !o.urgente) o.prio = 0; }   // lo que se dejó de señalar vuelve a su sitio de la cola
   quiere = n; const v = traer(n, prio); clearTimeout(tPrep);
   if (!v.blob) for (const o of [...activosV]) if (o !== v && !o.urgente && o.prio < prio) pausar(o, true);
@@ -850,7 +858,7 @@ function vivo(v, el) {
   let o = 0; for (const c of v.trozos) { S.dar(o, c); o += c.length; }       // lo que ya había bajado entra primero
   return S;
 }
-async function fuenteDe(n, el) {  // el vídeo bajado; si le falta muy poco, se espera; si no, el que se está bajando
+async function fuenteDe(n, el) { if (!MSC) return {url:vidDe(n).url};  // el vídeo bajado; si le falta muy poco, se espera; si no, el que se está bajando
   const v = traer(n, 2);
   if (v.blob) return {url: v.blob};
   const dt = (performance.now() - v.t0) / 1000, vel = v.ctrl && dt > 0.15 ? (v.bytes - v.b0) / dt : 0;
@@ -861,7 +869,7 @@ async function fuenteDe(n, el) {  // el vídeo bajado; si le falta muy poco, se 
   pausar(v, true);                // sin MediaSource (iPhone antiguo): streaming del navegador, que no compita
   return {url: v.url};
 }
-function reproducir(n, alAcabar, alEmpezar, vel = 1) {
+function reproducir(n, alAcabar, alEmpezar, vel = 1) { if (lumeraOhneFlug()) return Promise.resolve();
   return (async () => {
     let el;
     if (prep.n === n && prep.el && !prep.el.error) el = prep.el;
@@ -891,14 +899,15 @@ function reproducir(n, alAcabar, alEmpezar, vel = 1) {
       el.defaultPlaybackRate = vel; el.playbackRate = vel;
       const mostrar = () => { if (el.classList.contains("ver")) return; el.classList.add("ver", "encima"); if (viejo !== el) viejo.classList.remove("encima"); };
       if (yaListo) mostrar();
-      const primero = () => { mostrar(); alEmpezar && alEmpezar(); };
+      const filmende = stadionFilmende(el, () => { alAcabar && alAcabar(); ok(); });
+      const primero = () => { if (el.onended !== filmende) return; mostrar(); alEmpezar && alEmpezar(); };
       if (el.requestVideoFrameCallback) {
         const tiempos = []; window.__halden && (window.__halden.arranque = tiempos);
-        const mirar = (now, m) => { tiempos.push(+m.mediaTime.toFixed(3)); if (tiempos.length === 1) primero(); if (tiempos.length < 6) el.requestVideoFrameCallback(mirar); };
+        const mirar = (now, m) => { if (el.onended !== filmende) return; tiempos.push(+m.mediaTime.toFixed(3)); if (tiempos.length === 1) primero(); if (tiempos.length < 6) el.requestVideoFrameCallback(mirar); };
         el.requestVideoFrameCallback(mirar);
       } else el.onplaying = () => { el.onplaying = null; primero(); };
-      el.onended = () => { el.onended = null; alAcabar && alAcabar(); ok(); };
-      requestAnimationFrame(() => el.play().catch(() => { alAcabar && alAcabar(); ok(); }));
+      
+      requestAnimationFrame(() => { if (el.onended === filmende) el.play().catch(filmende); });
     });
   })();
 }
@@ -919,16 +928,26 @@ function precargarSeccion(z) {        // dentro de una sección: la vuelta, y el
 function pedirCapas() {
   if (capasPedidas) return; capasPedidas = true; if (!WKo) enCalma(iniGL);
   base.src = P + "/base.webp?v=5";
-  pedirButacas().then(d => BUT_DATA = d);
+  pedirButacas().then(d => BUT_DATA = d).catch(() => { BUT = null; });
 }
-function progreso() { return Math.min(1, Math.max(0, scrollY / (document.documentElement.scrollHeight - innerHeight))); }
+function progreso() { if (document.documentElement.scrollHeight - innerHeight - scrollY < 1) return 1; return Math.min(1, Math.max(0, scrollY / (document.documentElement.scrollHeight - innerHeight))); }
 function alScroll() {
   if (estado !== "tunel" && estado !== "pista") return;
   const p = progreso();
   objetivo = fotogramaDe(p); ultMov = performance.now(); if (WKo) WKo.postMessage({t: "obj", v: objetivo});
   $("#portada").classList.toggle("fuera", p > 0.06); $("#baja").classList.toggle("fuera", p > 0.02);
   if (p > 0.4) pedirCapas();
-  const enPista = p > 0.992 && cur >= N - 1.5;      // (la pista sale cuando la película ha llegado al final, no antes)
+  if (p <= 0.992) {
+    lumeraDirekt=false; clearTimeout(alScroll.nachlauf); alScroll.nachlauf=0;
+  } else if (!lumeraDirekt && estado === 'tunel' && cur < N - 1.5 && !alScroll.nachlauf) {
+    base.fetchPriority = 'high';
+    alScroll.nachlauf = setTimeout(async () => {
+      try { await base.decode(); } catch { alScroll.nachlauf=0; return; }
+      if (progreso() <= 0.992 || estado !== 'tunel') return;
+      lumeraDirekt=true; alScroll();
+    }, 2800);
+  }
+  const enPista = p > 0.992 && base.naturalWidth > 0 && (lumeraDirekt || cur >= N - 1.5);      // (la pista sale cuando la película ha llegado al final, no antes)
   if (enPista && estado === "tunel") { pedirCapas(); estado = "pista"; base.classList.add("ver"); introBajada(); fondo(); secH = undefined; marcoCero(); ponerSec(null); }
   if (!enPista && estado === "pista") { estado = "tunel"; base.classList.remove("ver"); ponerSec(null); marco.classList.remove("ver"); capsula.classList.remove("ver"); }
 }
@@ -967,16 +986,15 @@ function distSec(x, cx, cy, e) {      // del punto al contorno de la sección, e
   }
   return m;
 }
-function secCerca(cx, cy) {
+function secCerca(cx, cy, radius = CERCA) {
   const z = secEn(cx, cy); if (z) return z;
-  const e = encaje(); let mejor = null, dm = CERCA;
+  const e = encaje(); let mejor = null, dm = radius;
   for (const x of geo.secciones) if (x.listo) { const d = distSec(x, cx, cy, e); if (d < dm) { dm = d; mejor = x.id; } }
   return mejor;
 }
 function secDedo(cx, cy) {      // móvil: si el dedo cae justo fuera de una sección (las de pista son finas), la más cercana
   const z = secEn(cx, cy); if (z) return z;
-  for (const r of [9, 18, 27]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, w = secEn(cx + r * Math.cos(a), cy + r * Math.sin(a)); if (w) return w; }
-  return null;
+  return secCerca(cx, cy, 27);
 }
 const dinero = n => "£" + n.toLocaleString("en-GB");
 const MA = {a: {}, dim: 0, todas: 0, sucio: true};      // lo que se ve de cada contorno, del oscurecido y de "todas"
@@ -1070,6 +1088,7 @@ function ponerEtiqueta(sid, cx, cy) {
   $("#e-a").textContent = textoAsiento(b);
   $("#e-b").textContent = b[4] ? `${dinero(b[3])} · Available` : "Taken";
   etiqueta.classList.toggle("vendida", !b[4]);
+  etiqueta.dataset.blick = stadionSitzinfo(sid);
   const mw = etiqueta.offsetWidth / 2 + 8;          // que no se salga por los lados (en el móvil se cortaba)
   etiqueta.style.left = Math.min(innerWidth - mw, Math.max(mw, cx)) + "px"; etiqueta.style.top = cy + "px"; etiqueta.classList.add("ver");
 }
@@ -1082,32 +1101,578 @@ function capsulaSeccion(z) {
   $("#p-sec").textContent = tactil ? "Tap a gold seat" : "Gold seats are available";
   capsulaModo("seccion"); capsula.classList.add("ver");
 }
-async function irSeccion(z) {window.SWI.zu=()=>irSeccion("l107");if(z!=="l107"){window.SWI.hinweis("bereich");return}
+window.SWI.muster(["107","2",22], () => estado,
+    () => irSeccion("l107"), () => irAsiento("870"));
+    // Die optionale Fahrt auf gemessen langsamen Verbindungen überspringen.
+    function langsameLeitung() {
+      const netz = navigator.connection;
+      if (netz?.downlink > 0 && netz.downlink < 2.5) return true;
+      const dauer = performance.getEntriesByName(base.src, 'resource')[0]?.duration;
+      return dauer > 2400;
+    }
+    // Hochformat hat eigene Sitzmasken und keine Filmflüge. Der Rundblick bleibt bedienbar.
+function lumeraOhneFlug() {
+  return wiederherstellen || langsameLeitung() || P === 'mov' || PRE.still || lumeraStart || lumeraOhneNachlauf() || navigator.connection?.saveData;
+}
+function lumeraOhneNachlauf() {
+  return matchMedia('(prefers-reduced-motion:reduce)').matches;
+}
+// Eine veränderte Fensterhöhe verschiebt das Ende des Eingangsfilms.
+// Vor dem nächsten Scrollereignis den erreichten Plan daran ausrichten.
+let lumeraHoehe = innerHeight, lumeraStart = false;
+function lumeraEnde() {
+  lumeraDirekt = true;
+  window.scrollTo(0, document.documentElement.scrollHeight);
+}
+function lumeraGroesse() {
+  if (lumeraHoehe === innerHeight) return;
+  lumeraHoehe = innerHeight;
+  if (estado !== 'tunel') lumeraEnde();
+}
+addEventListener('resize', lumeraGroesse);
+function lumeraHinweis(art, name) {
+  window.SWI.hinweis(art);
+  const text = document.querySelector('#swi-h span');
+  if (text && name) {
+    const titel = document.createElement('strong');
+    titel.textContent = name;
+    text.prepend(titel, document.createElement('br'));
+  }
+}
+let lumeraDirekt = false;
+let lumeraPlanDa = false, lumeraLauf, lumeraZeit;
+const lumeraStatus = document.createElement('div');
+lumeraStatus.id = 'swi-warten';
+lumeraStatus.setAttribute('role', 'status');
+lumeraStatus.hidden = true;
+document.body.append(lumeraStatus);
+function lumeraWarten(i) {
+  clearTimeout(lumeraZeit);
+  lumeraStatus.hidden = true;
+  if (i === undefined) return;
+  const text = {
+    de: ['Plan wird geladen …','Sektor wird geladen …','Rundblick wird geladen …','Plan nicht geladen. Bitte erneut versuchen.'],
+    fr: ['Chargement du plan…','Chargement du secteur…','Chargement de la vue…','Plan indisponible. Veuillez réessayer.'],
+    it: ['Caricamento della mappa…','Caricamento del settore…','Caricamento della vista…','Mappa non disponibile. Riprovi.'],
+    en: ['Loading map…','Loading section…','Loading view…','Could not load the map. Please try again.']
+  }[window.SWI.l];
+  lumeraZeit = setTimeout(() => {
+    lumeraStatus.textContent = text[i];
+    lumeraStatus.hidden = false;
+  }, i === 3 ? 0 : 650);
+}
+function lumeraPlanLaden() {
+  if (lumeraLauf) return lumeraLauf;
+  pedirCapas();
+  lumeraWarten(0);
+  if (base.complete && !base.naturalWidth) base.src = P + "/base.webp?v=5&versuch=" + Date.now();
+  lumeraLauf = base.decode().then(() => {
+    lumeraPlanDa = true;
+    lumeraWarten();
+    if (estado === 'tunel' && progreso() > .992) alScroll();
+    return true;
+  }).catch(() => {
+    stadionFehlt(0);
+    return false;
+  });
+  return lumeraLauf;
+}
+// Im vorhandenen Tourmodul. Dieselben Polygone und dieselbe Auswahl wie auf der Karte.
+(() => {
+  const sprung = document.getElementById('swi-demo');
+  sprung.addEventListener('click', async () => {
+    if (estado !== 'tunel') return;
+    base.fetchPriority = 'high';
+    lumeraDirekt = true;
+    if (!await lumeraPlanLaden()) { lumeraLauf = null; return; }
+    if (estado === 'tunel' && progreso() > .992) alScroll();
+  });
+  const l = new URLSearchParams(location.search).get('l');
+  const [plaetze, muster, nurInfo] = ({
+    de: ['Plätze','Rundblick von Reihe 1, Platz 7.','Ohne Rundblick'],
+    fr: ['Places','Vue depuis le rang 1, place 7.','Sans vue panoramique'],
+    it: ['Posti','Vista dalla fila 1, posto 7.','Senza panoramica'],
+    en: ['Seats','View from row 1, seat 7.','No panoramic view']
+  })[l] || ['Plätze','Rundblick von Reihe 1, Platz 7.','Ohne Rundblick'];
+  const [titel, schliessen, infoText, ab, begehbar] = ({
+    de: ['Sektoren','Schliessen','In diesem Beispiel können Sie Sektor 107 betreten.','ab','Begehbar'],
+    fr: ['Secteurs','Fermer','Dans cet exemple, vous pouvez visiter le secteur 107.','dès','Visitable'],
+    it: ['Settori','Chiudi','In questo esempio si può visitare il settore 107.','da','Visitabile'],
+    en: ['Sections','Close','You can visit section 107 in this sample.','from','Open for viewing']
+  })[l] || ['Sektoren','Schliessen','In diesem Beispiel können Sie Sektor 107 betreten.','ab','Begehbar'];
+  const el = (tag, text) => {
+    const k = document.createElement(tag);
+    if (text) k.textContent = text;
+    if (tag === 'button') k.type = 'button';
+    return k;
+  };
+  const liste = el('button', titel), box = el('dialog'), kopf = el('div'), zu = el('button', '×');
+  const h = el('h2', titel), g = el('div'), hinweis = el('p', infoText);
+  liste.id = 'swi-liste';
+  liste.hidden = true;
+  liste.setAttribute('aria-haspopup', 'dialog');
+  box.id = 'swi-felder';
+  box.setAttribute('aria-labelledby', h.id = 'swi-felder-titel');
+  box.setAttribute('aria-describedby', hinweis.id = 'swi-felder-text');
+  zu.setAttribute('aria-label', schliessen);
+  kopf.append(h, zu);
+  box.append(kopf, hinweis, g);
+  document.body.append(liste, box);
+  liste.onclick = e => {
+    e.stopPropagation();
+    if (estado !== 'pista') return;
+    const sitze = estado === 'seccion';
+    h.textContent = sitze ? plaetze : titel;
+    hinweis.textContent = sitze ? muster : infoText;
+    if (sitze) zeigeSitze();
+    else g.replaceChildren(...bereiche);
+    const vor = document.getElementById('swi-h');
+    if (vor) vor.style.display = 'none';
+    box.showModal();
+    box.scrollTop = 0;
+    zu.focus({ preventScroll: true });
+  };
+  zu.onclick = () => box.close();
+  box.addEventListener('close', () => {
+    if (!liste.hidden && !document.querySelector('#swi-h button:focus')) liste.focus({preventScroll:true});
+  });
+  for (const typ of ['wheel','pointerdown','pointermove','pointerup','click','keydown']) box.addEventListener(typ, e => e.stopPropagation());
+  const bereiche = [];
+  for (const x of geo.secciones.filter(x => x.listo)) {
+    const b = el('button'), details = el('small', ab + ' CHF ' + x.desde);
+    b.append(el('strong', x.nombre), details);
+    if (x.id === 'l107') {
+      b.className = 'muster';
+      details.append(' · ' + begehbar);
+    }
+    b.onclick = () => {
+      box.close();
+      if (estado !== 'pista') return;
+      irSeccion(x.id);
+      if (x.id !== 'l107') document.querySelector('#swi-h button')?.focus({preventScroll:true});
+    };
+    bereiche.push(b);
+  }
+  function zeigeSitze() {
+    g.replaceChildren();
+    for (const [sid, d] of Object.entries(BUT_DATA.asientos)) {
+      if (d[6] !== secZ || !libreDe(sid, d)) continue;
+      const b = el('button');
+      if (sid === '213') b.className = 'muster';
+      b.append(el('strong', textoAsiento(d)), el('small', 'CHF ' + d[3] + ' · ' + (sid === '213' ? begehbar : nurInfo)));
+      b.onclick = () => {
+        box.close();
+        if (estado !== 'seccion') return;
+        irAsiento(sid);
+        if (sid !== '213') document.querySelector('#swi-h button')?.focus({preventScroll:true});
+      };
+      g.append(b);
+    }
+  }
+  const style = el('style', `
+    #escena #base{object-fit:contain;background:#060709}
+    #swi-warten:not([hidden]){position:fixed;z-index:202;bottom:12%;left:50%;transform:translateX(-50%);border:1px solid #d2b484;border-radius:24px;background:#15111df5;color:#fff;padding:12px 18px;font:600 16px/1.35 system-ui;white-space:normal;text-align:center;width:max-content;max-width:88vw;box-sizing:border-box;pointer-events:none}
+    #swi-liste,#swi-felder button{border:1px solid #736878;color:#fff;background:#18151f;cursor:pointer;font:600 15px/1.25 system-ui;min-height:44px}
+    #swi-liste{position:fixed;z-index:201;left:max(12px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));padding:0 16px;border-radius:24px;border-color:#eed2a9}
+    #swi-liste[hidden],#swi-felder:not([open]){display:none!important}
+    body.lumera-sektion #swi-liste{top:max(48px,env(safe-area-inset-top));bottom:auto}
+    body.lumera-sektion #swi-h{bottom:max(110px,19vh)!important}
+    @media(max-width:740px){
+      body.lumera-sektion #swi-demo{left:auto!important;right:12px;transform:none!important}
+      body.lumera-sektion #swi-liste{top:max(44px,env(safe-area-inset-top))}
+      body.lumera-sektion #swi-h{bottom:max(150px,19vh)!important}
+    }
+    #swi-felder{position:fixed;box-sizing:border-box;margin:auto;inset:0;width:min(800px,96vw);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 18px 18px;border:1px solid #706876;color:white;background:#121118;border-radius:18px;text-align:left;font:16px/1.4 system-ui}
+    #swi-felder::backdrop{background:#06050cba}
+    #swi-felder>div:first-child{display:flex;position:sticky;top:0;background:#121118;align-items:center;justify-content:space-between;padding:8px 0}
+    #swi-felder h2{font:700 21px system-ui;color:#fff;text-transform:none;letter-spacing:normal;margin:0}
+    #swi-felder p{margin:0 0 16px;color:#ebe8ee}
+    #swi-felder>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:8px}
+    #swi-felder button{border-radius:10px;padding:10px;text-align:left;scroll-margin:68px 0 12px}
+    #swi-felder>div:first-child button{width:44px;text-align:center;font:26px/1 system-ui;padding:0}
+    #swi-felder button.muster{border-color:#eed2a9;background:#443424}
+    #swi-felder small{font:400 13px/1.4 system-ui;display:block;color:#f6dfbd}
+    #swi-felder button:hover,#swi-liste:hover{background:#403648}
+    #swi-felder button:focus-visible,#swi-liste:focus-visible,#swi-h button:focus-visible,#swi-demo:focus-visible{outline:3px solid #ffd694;outline-offset:2px}
+    #swi-h{pointer-events:none;width:max-content;box-sizing:border-box}
+    #swi-h span{min-width:0}
+    #swi-h strong{font-weight:700}
+    #swi-h button{pointer-events:auto}
+    #a-pista:focus-visible,#a-sec:focus-visible,#comprar:focus-visible{outline:3px solid white;outline-offset:2px}
+    @media (max-width:355px){
+      body.lumera-plan #swi-demo,#swi-liste{font-size:14px!important;padding-inline:10px!important}
+      #swi-h{gap:6px!important;padding:6px 6px 6px 10px!important;font-size:14px!important}
+      #swi-h button{padding-inline:10px!important;font-size:14px!important}
+    }
+    @media (max-height:500px),(max-width:690px){
+      body.lumera-plan #capsula.solo,body.lumera-plan #capsula.pista-z{visibility:hidden;pointer-events:none}
+      body.lumera-plan #swi-demo{left:auto!important;right:max(10px,env(safe-area-inset-right));top:8px!important;transform:none!important}
+      body.lumera-plan header{visibility:hidden}
+      #swi-liste{top:max(8px,env(safe-area-inset-top));bottom:auto}
+      body.lumera-plan #swi-h{bottom:max(8px,env(safe-area-inset-bottom))!important;padding:6px 6px 6px 12px!important;max-width:calc(100vw - 18px)!important;font-size:14px!important}
+    }
+  `);
+  document.head.append(style);
+  let aktiv = '', bewegung = [];
+  const plan = () => {
+    const da = estado === 'pista';
+    if (aktiv === estado) return;
+    aktiv = estado;
+    liste.hidden = !da;
+    liste.textContent = da ? titel : plaetze;
+    
+    document.body.classList.toggle('lumera-plan', da);
+    bewegung.forEach(a=>a.cancel());
+    bewegung = [];
+    if (!da) {
+      if (box.open) box.close();
+      const alt = document.getElementById('swi-h');
+      if (alt) alt.style.display = 'none';
+      return;
+    }
+    const f = encaje(), start = Math.max(f.w/info.ancho, f.h/info.alto)/f.s;
+    if (start>1.02 && base.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+      bewegung = [base, marco].map(b => b.animate([{transform:'scale('+start+')'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'}));
+  };
+  const folgen = new MutationObserver(plan);
+  for (const node of [base, capsula, marco]) folgen.observe(node, {attributes:true,attributeFilter:['class']});
+  plan();
+})();
+
+    // Nur der Platz mit vollständiger Ansicht erhält eine Panoramataste.
+var wiederherstellen = false;
+(() => {
+  const sprache = window.SWI.l, t = ({
+    de: ['Rundblick','Vergrössern','Verkleinern','Zum Spielfeld ausrichten','Pfeiltasten ändern die Blickrichtung.','Sitzplätze','Schliessen','Die drei goldenen Plätze sind Beispiele. Nur Reihe 2, Platz 22 bietet einen Rundblick.','Reihe','Platz','Nur Preis','Zurück zum Plan','Vollbild','Zurück'],
+    fr: ['Panorama','Agrandir','Réduire','Recentrer sur le terrain','Utilisez les flèches pour orienter la vue.','Places','Fermer','Les trois places dorées sont des exemples. Seule la place 22 du rang 2 offre une vue panoramique.','Rangée','Place','Prix uniquement','Retour au plan','Plein écran','Retour'],
+    it: ['Panorama','Ingrandire','Ridurre','Centrare sul campo','Usi le frecce per orientare la vista.','Posti','Chiudi','I tre posti dorati sono esempi. Solo il posto 22 della fila 2 offre una vista panoramica.','Fila','Posto','Solo prezzo','Torna alla mappa','Schermo intero','Indietro'],
+    en: ['Panorama','Zoom in','Zoom out','Face the pitch','Use the arrow keys to look around.','Seats','Close','The three gold seats are examples. Only row 2, seat 22 has a panoramic view.','Row','Seat','Price only','Back to map','Full screen','Back']
+  })[sprache];
+  const knopf = (text,titel,aktion) => {
+    const b = document.createElement('button');
+    b.type='button'; b.textContent=text; b.title=titel;
+    b.setAttribute('aria-label',titel);
+    b.addEventListener('click', e => {e.stopPropagation(); aktion();});
+    return b;
+  };
+  const host = document.createElement('div'), block = document.createElement('dialog');
+  const sitze = knopf(t[5],t[5], () => {
+    if (estado!=='seccion' || !BUT_DATA) return;
+    if (!block.childElementCount) {
+      const kopf = document.createElement('h2'), p = document.createElement('p');
+      kopf.textContent=t[5]+' · 107'; kopf.id='titel-sitze';
+      p.textContent=t[7]; p.id='sitz-hinweis';
+      const zu=knopf('×',t[6],()=>block.close());
+      block.setAttribute('aria-labelledby',kopf.id); block.setAttribute('aria-describedby',p.id);
+      block.append(zu,kopf,p);
+      for (const [sid,a] of Object.entries(BUT_DATA.asientos).filter(([,a])=>a[4] && a[6]===secZ)) {
+        const blick = String(sid)==='870';
+        const text = t[8]+' '+a[1]+', '+t[9]+' '+a[2]+' · CHF '+a[3];
+        const opt = blick ? knopf(text,text+' · '+t[0],()=>{block.close();irAsiento(sid);}) : document.createElement('div');
+        opt.className='preis';
+        const unter=document.createElement('small'); unter.textContent=blick?t[0]:t[10];
+        opt.textContent=text; opt.appendChild(unter); block.appendChild(opt);
+      }
+    }
+    block.showModal();
+    block.querySelector('button').focus();
+  });
+  sitze.id='swi-sitze'; sitze.hidden=true;
+  sitze.setAttribute('aria-haspopup','dialog');
+  block.id='swi-plaetze';
+  block.addEventListener('close',()=>{if(estado==='seccion')sitze.focus({preventScroll:true});});
+  for (const typ of ['wheel','pointerdown','pointermove','pointerup','click','keydown']) block.addEventListener(typ,e=>e.stopPropagation());
+  function drehen(x,y,z=0,neu=false) {
+    if (estado!=='asiento'||!centro) return;
+    vel={yaw:0,pitch:0};
+    if(neu) Object.assign(vistaP,centro,{focal:info.seat[asientoSel].focal});
+    vistaP.yaw=Math.max(centro.yaw-1.75,Math.min(centro.yaw+1.75,vistaP.yaw+x));
+    vistaP.pitch=Math.max(-0.75,Math.min(.35,vistaP.pitch+y));
+    const start=info.seat[asientoSel].focal;
+    vistaP.focal=Math.max(start,Math.min(start*2,vistaP.focal+z*start/4));
+    pintarPano();
+  }
+  host.id='swi-blick'; host.hidden=true;
+  host.setAttribute('role','group'); host.setAttribute('aria-label',t[0]);
+  const mitte=knopf('◎',t[3],()=>drehen(0,0,0,true));
+  const voll=knopf('⛶',t[12],()=>{
+    if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    else stadionWeite(voll);
+  });
+  stadionVoll(voll);
+  document.addEventListener('fullscreenchange',()=>{
+    const gross=!!document.fullscreenElement;
+    voll.title=t[gross?13:12];voll.setAttribute('aria-label',voll.title);voll.setAttribute('aria-pressed',String(gross));
+  });
+  host.append(knopf('−',t[2],()=>drehen(0,0,-1)),mitte,knopf('+',t[1],()=>drehen(0,0,1)),voll);
+  const css=document.createElement('style');
+  css.textContent=`
+    #swi-blick[hidden],#swi-blick [hidden],#swi-sitze[hidden],#swi-plaetze:not([open]){display:none!important}
+    #swi-blick,#swi-sitze{position:fixed;left:50%;transform:translateX(-50%);z-index:204}
+    #swi-sitze{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));transform:none}
+    #swi-blick{top:max(10px,env(safe-area-inset-top));display:flex;gap:5px;padding:3px;background:#12111be8;border-radius:32px}
+    #swi-plaetze button,#swi-blick button,#swi-sitze{cursor:pointer;color:white;background:#1a1820;border:1px solid #f2cf95;min-height:44px;min-width:44px;border-radius:28px;font:600 15px/1.2 system-ui;padding:0 16px}
+    #swi-blick button{padding:0;font-size:22px}
+    #swi-plaetze{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(94vw,440px);max-height:90dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:16px 20px;background:#121118;color:white;border:1px solid #938b98;border-radius:16px;text-align:left;font:16px/1.4 system-ui}
+    #swi-plaetze::backdrop{background:#070610bf}
+    #swi-plaetze h2{margin:6px 0 16px;font:600 20px/1.4 system-ui;letter-spacing:0}
+    #swi-plaetze>button:first-child{float:right;font-size:24px;padding:0}
+    #swi-plaetze .preis{box-sizing:border-box;width:100%;text-align:left;padding:12px;margin-top:10px;font:600 16px/1.3 system-ui;border-radius:10px}
+    #swi-plaetze div.preis{background:#23212b}
+    #swi-plaetze small{display:block;margin-top:3px;color:#f9dca6;font:500 14px/1.4 system-ui}
+    #swi-plaetze button:focus-visible,#swi-blick button:focus-visible,#swi-sitze:focus-visible{outline:3px solid #ffd38e!important;outline-offset:2px}
+    @media(max-width:940px),(max-height:510px){
+      #swi-sitze{top:max(8px,env(safe-area-inset-top));bottom:auto}
+      body.stadion-sitz header,body.stadion-feld header{visibility:hidden}
+      body.stadion-feld #swi-demo{top:max(8px,env(safe-area-inset-top))!important;left:auto!important;right:max(8px,env(safe-area-inset-right));transform:none!important;max-width:63vw!important;font-size:14px!important}
+      body.stadion-feld #swi-h{bottom:8px!important;max-width:95vw!important}
+    }
+    #capsula .boton{min-height:44px;white-space:nowrap}
+    @media(max-width:1024px){
+      #capsula.ver.asiento,#capsula.ver.seccion{left:12px;right:12px;max-width:calc(100% - 24px);transform:none;flex-wrap:wrap;padding:12px;gap:8px;white-space:normal;border-radius:24px}
+      #capsula.asiento .txt,#capsula.seccion .txt{flex:1 1 100%;padding-left:6px}
+      #capsula.seccion .pista{display:none!important}
+      #capsula .boton{font-size:14px;letter-spacing:0;padding:0 10px;justify-content:center}
+    }
+    @media(max-width:460px){
+      #capsula.asiento .boton{flex:1 1 100%;height:44px}
+      #capsula .a{letter-spacing:.04em;line-height:1.35}
+    }
+    @media(max-height:450px) and (min-width:600px){
+      #capsula.ver.asiento,#capsula.ver.seccion{justify-content:center;bottom:8px;gap:6px;padding:8px 12px}
+      #capsula.asiento .txt,#capsula.seccion .txt{flex:1 1 190px}
+      #capsula .a{font-size:12px;letter-spacing:.03em}
+      #capsula .boton{flex:0 1 auto;font-size:13px;gap:6px}
+    }
+    @media(prefers-reduced-motion:reduce){#escena *,#capsula,#etiqueta{animation:none!important;transition:none!important}}
+  `;
+  document.head.appendChild(css); document.body.append(sitze,block,host);
+  const ansichten=['tunel','pista','seccion','asiento'], adressen=['','#plan','#sektor-107','#platz-2-22'];
+  const ursprung = document.referrer ? new URL(document.referrer).origin : location.origin;
+  let zuletzt=0, wunsch=-1, versucht=0;
+  function anzeigen() {
+    const index=ansichten.indexOf(estado);
+    sitze.hidden=index!==2;
+    host.hidden=index!==3;
+    document.body.classList.toggle('stadion-feld',index===2);
+    document.body.classList.toggle('stadion-sitz',index===3);
+    if(index<0)return;
+    if(index===3) {
+      cgl.setAttribute('aria-label',t[0]+' · '+document.querySelector('#c-a').textContent+'. '+t[4]);
+      cgl.setAttribute('role','img');
+    }else if(index===2){
+      cgl.setAttribute('aria-label',t[7]);cgl.setAttribute('role','img');
+    }
+    if (wunsch>=0) { weiter(); return; }
+    if (index===zuletzt) return;
+    zuletzt=index;
+    if(parent!==window) parent.postMessage({stadion:adressen[index]},ursprung);
+    else history.pushState(null,'',location.pathname+location.search+adressen[index]);
+  }
+  const observer=new MutationObserver(anzeigen);
+  for (const knoten of [base,capsula,marco]) observer.observe(knoten,{attributes:true,attributeFilter:['class']});
+  let timer;
+  function weiter() { if (!stadionNeu.hidden) { clearTimeout(timer); wunsch=-1; wiederherstellen=false; return; }
+    clearTimeout(timer);
+    if(wunsch<0)return;
+    const index=ansichten.indexOf(estado);
+    if(index===wunsch || ++versucht>140){
+      zuletzt=index; wunsch=-1; wiederherstellen=false;return;
+    }
+    if(index>=0) {
+      if(index===0) document.getElementById('swi-demo').click();
+      else if(index===1 && wunsch===0) window.scrollTo(0,0);
+      else if(index===1) irSeccion('l107');
+      else if(index===2 && wunsch===3) irAsiento('870');
+      else if(index===2) volverPista();
+      else if(index===3) volverSeccion();
+    }
+    timer=setTimeout(weiter,200);
+  }
+  function wechsle(h) { stadionNeu.hidden=true;
+    const i=adressen.indexOf(h);
+    if(i<0)return;
+    if(block.open)block.close();
+    const box=document.getElementById('swi-felder');
+    if(box?.open)box.close();
+    wunsch=i; wiederherstellen=true; versucht=0; weiter();
+  }
+  addEventListener('message', e=>{
+    if(e.source===parent && e.origin===ursprung && typeof e.data?.spielstand==='string') wechsle(e.data.spielstand);
+  });
+  addEventListener('popstate',()=>wechsle(location.hash));
+  addEventListener('keydown', e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
+    if(e.key==='Escape'&&!document.fullscreenElement){
+      if(estado==='seccion') volverPista();
+      else if(estado==='asiento') volverSeccion();
+      return;
+    }
+    if(estado!=='asiento')return;
+    const aktion={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.09],ArrowDown:[0,-.09],'+':[0,0,1],'-':[0,0,-1],Home:[0,0,0,true]}[e.key];
+    if(aktion){e.preventDefault();drehen(...aktion);}
+  });
+  if(location.hash) setTimeout(()=>wechsle(location.hash),0);
+})();
+
+    function stadionSitzinfo(sid) {
+  return ({
+    de:['Nur Preis','Rundblick'],
+    fr:['Prix uniquement','Panorama'],
+    it:['Solo prezzo','Panorama'],
+    en:['Price only','Panorama']
+  })[window.SWI.l][Number(String(sid) === '870')];
+}
+// Auch ohne natives Vollbild lässt sich der verdeckte Teil des Spielfelds ansehen.
+function stadionVoll(taste) {
+  const label = {
+    de:['Sitzleiste ausblenden','Sitzleiste einblenden'],
+    fr:['Masquer la barre des places','Afficher la barre des places'],
+    it:['Nascondi la barra dei posti','Mostra la barra dei posti'],
+    en:['Hide seat controls','Show seat controls']
+  }[window.SWI.l];
+  const zeige = offen => {
+    document.body.classList.toggle('stadion-weit', offen);
+    taste.title = label[Number(offen)];
+    taste.setAttribute('aria-label',taste.title);
+    taste.setAttribute('aria-pressed',String(offen));
+    if (offen) taste.focus({preventScroll:true});
+  };
+  taste.ohneLeiste = () => zeige(!document.body.classList.contains('stadion-weit'));
+  if (!document.fullscreenEnabled) zeige(false);
+  addEventListener('keydown', e=>{
+    if (e.key==='Escape' && document.body.classList.contains('stadion-weit')) {
+      e.stopImmediatePropagation(); e.preventDefault(); zeige(false);
+    }
+  },true);
+  new MutationObserver(()=>{
+    if (estado!=='asiento' && document.body.classList.contains('stadion-weit')) zeige(false);
+  }).observe(capsula,{attributes:true,attributeFilter:['class']});
+}
+function stadionWeite(taste) {
+  if (!document.fullscreenEnabled || document.body.classList.contains('stadion-weit')) taste.ohneLeiste();
+  else document.documentElement.requestFullscreen().catch(taste.ohneLeiste);
+}
+// Einen stehen gebliebenen Film durch das bereits angeforderte Ziel ersetzen.
+function stadionFilmende(el, weiter) {
+  let stand = el.currentTime, zuletzt = performance.now(), fertig = false;
+  const beenden = () => {
+    if (fertig) return;
+    fertig = true;
+    clearInterval(takt);
+    el.onended = el.onerror = el.onplaying = null;
+    if (!el.paused) el.pause();
+    weiter();
+  };
+  const takt = setInterval(() => {
+    if (el.ended || el.error) return beenden();
+    if (Math.abs(stand - el.currentTime) > .005) {
+      stand = el.currentTime;
+      zuletzt = performance.now();
+    } else if (performance.now() - zuletzt >= 2300) beenden();
+  }, 250);
+  el.onended = el.onerror = beenden;
+  return beenden;
+}
+const stadionNeu = document.createElement('button');
+stadionNeu.id = 'stadion-erneut';
+stadionNeu.type = 'button';
+stadionNeu.hidden = true;
+const stadionStil = document.createElement('style');
+stadionStil.textContent = `
+  body.stadion-weit #capsula{visibility:hidden;pointer-events:none}
+  #etiqueta[data-blick]:not(.sec):not(.vendida)::before{content:attr(data-blick);display:block;font-weight:600;font-size:13px;line-height:1.4;margin-bottom:2px;color:#fff}
+  #stadion-erneut:not([hidden]){position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:210;padding:12px 18px;min-height:46px;width:max-content;max-width:90vw;color:white;background:#17141f;border:2px solid #f2cf95;border-radius:25px;font:600 15px/1.35 system-ui;white-space:normal;text-align:center;cursor:pointer}
+  #stadion-erneut:focus-visible{outline:3px solid #fff;outline-offset:3px}
+`;
+document.head.append(stadionStil);
+document.body.append(stadionNeu);
+function stadionFehlt(n) {
+  lumeraWarten();
+  stadionNeu.textContent = ({
+    de:['Plan erneut laden','Sektor erneut laden','Rundblick erneut laden'],
+    fr:['Recharger le plan','Recharger le secteur','Recharger le panorama'],
+    it:['Ricarica la mappa','Ricarica il settore','Ricarica il panorama'],
+    en:['Reload map','Reload section','Reload panorama']
+  })[window.SWI.l][n];
+  stadionNeu.hidden = false;
+  stadionNeu.focus({preventScroll:true});
+  stadionNeu.onclick = () => {
+    stadionNeu.hidden = true;
+    if (n === 0) lumeraLauf = null;
+    document.getElementById('swi-demo').click();
+  };
+}
+base.addEventListener('error', () => {
+  if (estado === 'tunel' && progreso() > .992) stadionFehlt(0);
+});
+base.addEventListener('load', () => {
+  if (estado !== 'tunel') return;
+  stadionNeu.hidden = true;
+  if (progreso() > .992) alScroll();
+});
+async function irSeccion(z) {
+  if (estado !== 'pista') return;
+  stadionNeu.hidden = true;
+  if (z === 'l107') lumeraWarten(1);
+  try {
+    await stadionBereich(z);
+    lumeraWarten();
+  } catch {
+    BUT = null;
+    SEC_GPU = null;
+    for (const u of archivosSec(z)) delete BLOBS[u];
+    estado = 'pista'; secZ = null; secH = undefined;
+    document.body.classList.remove('fijo');
+    base.classList.add('ver'); cgl.classList.remove('ver');
+    quitarCine(); marcoCero(); ponerSec(null); bombaV();
+    stadionFehlt(1);
+  }
+}
+async function irAsiento(sid) {
+  if (estado !== 'seccion') return;
+  stadionNeu.hidden = true;
+  if (String(sid) === '870') lumeraWarten(2);
+  try {
+    await stadionBlick(sid);
+    lumeraWarten();
+  } catch {
+    PANO_GPU = null;
+    for (const u of archivosPano(sid)) delete BLOBS[u];
+    estado = 'seccion'; asientoSel = null; hoverSid = 0; foco = 0;
+    modoGL = 'sec'; cgl.classList.add('ver');
+    pintarSeccion(); quitarCine(); capsulaSeccion(secZ); bombaV();
+    stadionFehlt(2);
+  }
+}
+
+async function stadionBereich(z) {
+    if (estado !== 'pista') return;window.SWI.zu=()=>irSeccion("l107");if(z!=="l107"){window.SWI.hinweis("bereich");return}
   WKo && WKo.postMessage({t: "suelta"});
   estado = "volando"; pararFondo(); clearTimeout(tNada); document.body.classList.add("fijo"); capsula.classList.remove("ver"); etiqueta.classList.remove("ver", "sec");
   escena.classList.remove("mano");
   const prep_ = Promise.all([cargarSeccion(z), pedirButacas().then(d => BUT_DATA = d)]);
-  await reproducir("vz_" + z, null, () => { base.classList.remove("ver"); marco.classList.remove("ver");
+  prep_.catch(() => {}); await reproducir("vz_" + z, null, () => { base.classList.remove("ver"); marco.classList.remove("ver");
     if (cgl.width !== TAM.W) tamGL(); prep_.then(([r]) => prepSubidaSec(r)).catch(() => {}); });
-  secS = await subirSec((await prep_)[0]); secZ = z; hoverSid = 0; foco = 0;
+  secS = await subirSec((await prep_)[0]); base.classList.remove("ver"); marco.classList.remove("ver"); secZ = z; hoverSid = 0; foco = 0;
   modoGL = "sec"; cgl.classList.add("ver"); pintarSeccion(); quitarCine();
   estado = "seccion"; bombaV(); secH = null; precargarSeccion(z);
   capsulaSeccion(z);
 }
-async function volverPista() {
+async function volverPista() { stadionNeu.hidden=true;
   if (estado !== "seccion") return;
   estado = "volando"; pararFondo(); capsula.classList.remove("ver"); etiqueta.classList.remove("ver");
   await reproducir("vzr_" + secZ, null, () => { cgl.classList.remove("ver"); });
-  base.classList.add("ver"); quitarCine();
+  base.classList.add("ver"); cgl.classList.remove("ver"); quitarCine();
   estado = "pista"; bombaV(); document.body.classList.remove("fijo"); secZ = null; secH = undefined; marcoCero(); ponerSec(null); fondo();
 }
 let giro = null;
-async function irAsiento(sid) {if(String(sid)!=="870"){window.SWI.zu=()=>irAsiento("870");window.SWI.hinweis("platz");return}
+async function stadionBlick(sid) { if (estado !== "seccion") return;if(String(sid)!=="870"){window.SWI.zu=()=>irAsiento("870");window.SWI.hinweis("platz");return}
   const d = info.seat[sid]; if (!d) return;
   estado = "volando"; pararFondo(); asientoSel = sid; capsula.classList.remove("ver"); etiqueta.classList.remove("ver"); escena.classList.remove("mano");
   const pp = cargarPano(sid);
   // el vídeo viaja mirando a la butaca, se sienta y gira: acaba justo donde empieza la panorámica
-  await reproducir("va_" + R(sid), null, () => { cgl.classList.remove("ver"); pp.then(prepSubidaPano).catch(() => {}); });
+  pp.catch(() => {}); await reproducir("va_" + R(sid), null, () => { cgl.classList.remove("ver"); pp.then(prepSubidaPano).catch(() => {}); });
   pano = await subirPano(await pp);                               // mientras llega, se queda el último fotograma del vídeo (nunca negro)
   vistaP = {yaw: d.yaw_fin, pitch: d.pitch_fin, focal: d.focal}; centro = {yaw: d.yaw_fin, pitch: d.pitch_fin};
   modoGL = "pano"; cgl.classList.add("ver"); pintarPano(); quitarCine();
@@ -1131,7 +1696,7 @@ async function volverSeccion() {
   // si ha mirado alrededor, primero vuelve a mirar a la pista (rápido) y entonces el vídeo de vuelta
   let dy = d.yaw_fin - vistaP.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
   const ang = Math.hypot(dy, d.pitch_fin - vistaP.pitch);
-  if (ang < 0.01) return vuelta();
+  if (lumeraOhneFlug() || ang < 0.01) return vuelta();
   giro = {t0: performance.now(), dur: Math.min(650, 220 + ang * 260), y0: vistaP.yaw, y1: vistaP.yaw + dy, p0: vistaP.pitch, p1: d.pitch_fin, alAcabar: vuelta};
 }
 
@@ -1213,7 +1778,7 @@ let tPrev = performance.now();
     if (giro.alMedio && k >= giro.mitad) { const f = giro.alMedio; giro.alMedio = null; f(); }
     if (k >= 1) { const f = giro.alAcabar; giro = null; f && f(); }
   }
-  if (estado === "asiento" && !arr && (Math.abs(vel.yaw) + Math.abs(vel.pitch)) > 1e-4) {
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches && estado === "asiento" && !arr && (Math.abs(vel.yaw) + Math.abs(vel.pitch)) > 1e-4) {
     vel.yaw *= 0.9; vel.pitch *= 0.9;
     vistaP.yaw = Math.max(centro.yaw - 1.75, Math.min(centro.yaw + 1.75, vistaP.yaw + vel.yaw));
     vistaP.pitch = Math.max(-0.75, Math.min(0.35, vistaP.pitch + vel.pitch)); pintarPano();
@@ -1334,5 +1899,5 @@ window.__halden = {get estado() { return estado; }, get but() { return BUT_DATA;
   draw();
   addEventListener('pagehide',()=>cancelAnimationFrame(id));
   addEventListener('pageshow',()=>{cancelAnimationFrame(id);draw()});
-})({"title":"Stadion Auenfels","company":"Swisseroo","person":"Joss Schürmann","key":"ashdown"})</script></body>
+})({"title":"Stadion Auenfels","company":"Swisseroo","person":"","key":"ashdown"})</script></body>
 </html>
