@@ -117,7 +117,59 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 (function(){var P=innerWidth/innerHeight<0.8?"mov":"esc",V={esc:"6e676a33fe",mov:"b1257e8d8d"},
   // 1-dic: la entrada de uno de cada dos fotogramas (hornear_v2.py): e = HEVC, h = H.264. Huellas de <plano>/v2.json
   V2={mov:{e:"50888aafbb",h:"a428dc55d7"},esc:{e:"3bd4a12d0b",h:"cfe58fec19"}};
-  var w=window.__pre={P:P,V:V,V2:V2,info:fetch(P+"/info.json?v="+(P==="mov"?7:5)),geo:fetch(P+"/geo.json?v=6")};
+  
+  // Das Zeitlimit gilt für Stillstand, nicht für die gesamte Übertragung.
+async function stadionDatei(url, prio) {
+  const ctrl = new AbortController();
+  let timer;
+  function fristErneuern() {
+    clearTimeout(timer);
+    timer = setTimeout(() => ctrl.abort(), 11000);
+  }
+  try {
+    fristErneuern();
+    const r = await fetch(url, {signal:ctrl.signal, priority:prio || 'auto'});
+    if (!r.ok) throw Error('HTTP '+r.status);
+    if (!r.body?.getReader) return await r.blob();
+    const reader = r.body.getReader(), teile = [];
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      if (value.length) { teile.push(value); fristErneuern(); }
+    }
+    return new Blob(teile,{type:r.headers.get('Content-Type') || ''});
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function stadionJson(url) {
+  const daten = await stadionDatei(url,'high');
+  return JSON.parse(await daten.text());
+}
+
+  
+  function auenfelsEinfahrt(m) {
+    var d = window.devicePixelRatio || 1;
+    if (m.P === 'esc' && m.V2 && innerWidth > innerHeight && innerHeight > 0 &&
+        innerWidth*d <= 1280 && innerHeight*d <= 720) {
+      m.P = 'esc/klein'; m.V = '3bd4a12d0b-720-1'; m.V2 = null; m.noav1 = true;
+    }
+    return m;
+  }
+  var w=window.__pre={einfahrt:auenfelsEinfahrt,P:P,V:V,V2:V2,datei:stadionDatei,json:stadionJson,
+    info:stadionJson(P+"/info.json?v="+(P==="mov"?7:5)).catch(()=>null),
+    geo:stadionJson(P+"/geo.json?v=6").catch(()=>null)};
+  w.still = matchMedia('(prefers-reduced-motion:reduce)').matches || !!navigator.connection?.saveData;
+  // Der Austausch betrifft ausschliesslich die vier stummen Kamerafahrten.
+  // Ohne Auskunft des Geräts bleibt die grosse Variante auf grossen Flächen.
+  var dpr = window.devicePixelRatio || 1;
+  w.leichteFahrt = innerWidth*dpr<=1280 && innerHeight*dpr<=720;
+  if (!w.leichteFahrt && P==='esc' && navigator.mediaCapabilities?.decodingInfo) {
+    navigator.mediaCapabilities.decodingInfo({type:'file',video:{
+      contentType:'video/mp4; codecs="avc1.640033"', width:2560, height:1440,
+      bitrate:64000000, framerate:60
+    }}).then(o=>{ if (!o.supported || !o.smooth || !o.powerEfficient) w.leichteFahrt=true; }).catch(()=>{});
+  }
   // 24-nov: la entrada va en un hilo aparte (intro_w.js), que empieza a bajar YA, antes de que exista la página
   // 8-dic: con el hilo WebGL cada fotograma se guarda ya al tamaño del lienzo (no al del video), asi que la ventana se
   // calcula con el lienzo. ven2d = la de antes, por si el aparato cae al camino 2D.
@@ -125,9 +177,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
     lz=Math.max(1,innerWidth*dp*innerHeight*dp*4/1048576);
   w.ven=Math.max(8,Math.min(40,Math.floor(mb/lz)));w.ven2d=Math.max(8,Math.min(40,Math.floor(mb/(P==="mov"?8.3:14.7))));
   w.seg=tq?26:9;w.modo=/[?&]peli=2d/.test(location.search)?"2d":"gl";
-  if(typeof VideoDecoder==="function"&&typeof OffscreenCanvas==="function"&&HTMLCanvasElement.prototype.transferControlToOffscreen&&!/[?&](novid|nowk)=1/.test(location.search)){
-    try{w.wk=new Worker("intro_w.js?v=4");w.wk.postMessage({t:"ini",P:P,V:V[P],V2:/[?&]nov2=1/.test(location.search)?null:V2[P],ventana:w.ven,ventana2d:w.ven2d,seguir:w.seg,modo:w.modo,noav1:/[?&]noav1=1/.test(location.search),nohevc:/[?&]nohevc=1/.test(location.search)});}catch(e){w.wk=null;}}
-  if(!w.wk&&typeof VideoDecoder==="function"&&!/[?&]novid=1/.test(location.search)){
+  if(!w.still&&typeof VideoDecoder==="function"&&typeof OffscreenCanvas==="function"&&HTMLCanvasElement.prototype.transferControlToOffscreen&&!/[?&](novid|nowk)=1/.test(location.search)){
+    try{w.wk=new Worker("intro_w.js?v=4");w.wk.postMessage(w.einfahrt({t:"ini",P:P,V:V[P],V2:/[?&]nov2=1/.test(location.search)?null:V2[P],ventana:w.ven,ventana2d:w.ven2d,seguir:w.seg,modo:w.modo,noav1:/[?&]noav1=1/.test(location.search),nohevc:/[?&]nohevc=1/.test(location.search)}));}catch(e){w.wk=null;}}
+  if(!w.still&&!w.wk&&typeof VideoDecoder==="function"&&!/[?&]novid=1/.test(location.search)){
     w.ix=fetch(P+"/vid/intro.json?v="+V[P],{priority:"high"});w.bin0=fetch(P+"/vid/intro_0.bin?v="+V[P],{priority:"high"});}
   for(var f of["archivo_400","archivo_600","archivo_900_w112"]){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/ttf";l.crossOrigin="";l.href="fuentes/"+f+".ttf";document.head.appendChild(l);}
 })();
@@ -200,18 +252,36 @@ const escena = $("#escena"), capsula = $("#capsula"), etiqueta = $("#etiqueta");
 
 // ---- qué copia servir: apaisada o vertical (si existe). Lo pidió ya la cabecera (window.__pre), en paralelo.
 const PRE = window.__pre || {};
-const pre = (k, P_, url) => (PRE.P === P_ && PRE[k]) ? PRE[k] : fetch(url);
+// Die ersten zwei Dateien werden parallel aus dem Seitenkopf vorgeladen.
+// Im Fehlerfall ist die übrige Oberfläche noch nicht aufgebaut.
+async function stadionStart(k,pfad,url) {
+  let erster = PRE.P === pfad && PRE[k];
+  for (;;) {
+    const d = await (erster || PRE.json(url).catch(()=>null));
+    if (k === 'info' ? d?.ancho && d.alto && d.pano && d.seat : d?.secciones?.some(s=>s.id==='l107')) return d;
+    erster = null;
+    if (k === 'info' && pfad === 'mov') return null;
+    const b = document.createElement('button');
+    b.type='button'; b.id='stadion-start';
+    b.textContent = {de:'Stadion erneut laden',fr:'Recharger le stade',it:'Ricarica lo stadio',en:'Reload stadium'}[window.SWI.l];
+    b.style.cssText='position:fixed;z-index:1000;left:50%;top:45%;transform:translate(-50%,-50%);background:#18151f;color:#fff;border:2px solid #f2cf95;border-radius:25px;min-height:46px;padding:10px 20px;font:600 16px/1.4 system-ui;cursor:pointer';
+    document.body.append(b); b.focus({preventScroll:true});
+    await new Promise(ok=>b.onclick=ok);
+    b.remove();
+  }
+}
+
 let P = "esc", info;
 if (innerWidth / innerHeight < 0.8) {
-  try { const r = await pre("info", "mov", "mov/info.json?v=7"); if (r.ok) { info = await r.json(); if (info.ancho) P = "mov"; else info = null; } } catch (e) {}
+  info = await stadionStart("info","mov","mov/info.json?v=7"); if (info) P="mov";
 }
-if (!info) info = await (await pre("info", "esc", "esc/info.json?v=5")).json();
-const geo = await (await pre("geo", P, P + "/geo.json?v=6")).json();
+if (!info) info = await stadionStart("info","esc","esc/info.json?v=5");
+const geo = await stadionStart("geo",P,P + "/geo.json?v=6");
 let BUT = null;                                     // butacas de cada vista de sección
 // 1-dic, Alex: nada se marca libre si al tocarlo lleva a la vista de OTRA butaca. Libre = la que tiene su propio vuelo y
 // panorámica (rep vacío o ella misma). Los datos ya vienen así (montar3.py); esto lo asegura aunque se cuele uno viejo.
 const propia = s => { const q = info.seat[s]; return !!q && (q.rep == null || String(q.rep) === String(s)); };
-const pedirButacas = () => BUT || (BUT = fetch("sektor-107.json").then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch("butacas.json?v=6").then(r => r.json())).then(d => {
+const pedirButacas = () => BUT || (BUT = PRE.json("sektor-107.json").catch(() => PRE.json("butacas.json?v=6")).then(d => {
   for (const s in d.asientos) if (d.asientos[s][4] && !propia(s)) d.asientos[s][4] = 0; return d; }));
 const AR = info.ancho / info.alto;
 
@@ -374,7 +444,7 @@ function pedirVid() {             // decodificar el actual y los de delante (hac
 // a qué fotograma ir. Si el hilo falla, lo de antes (vídeo en este hilo, o webp).
 if (VID_OK && PRE.wk) {
   WKo = PRE.wk;
-  if (PRE.P !== P) { WKo.terminate(); WKo = null; try { WKo = new Worker("intro_w.js?v=4"); WKo.postMessage({t: "ini", P, V: VIDV, V2: /[?&]nov2=1/.test(location.search) ? null : (PRE.V2 || {})[P], ventana: PRE.ven, ventana2d: PRE.ven2d, seguir: PRE.seg, modo: PRE.modo, noav1: /[?&]noav1=1/.test(location.search), nohevc: /[?&]nohevc=1/.test(location.search)}); } catch (e) { WKo = null; } }
+  if (PRE.P !== P) { WKo.terminate(); WKo = null; try { WKo = new Worker("intro_w.js?v=4"); WKo.postMessage(PRE.einfahrt({t: "ini", P, V: VIDV, V2: /[?&]nov2=1/.test(location.search) ? null : (PRE.V2 || {})[P], ventana: PRE.ven, ventana2d: PRE.ven2d, seguir: PRE.seg, modo: PRE.modo, noav1: /[?&]noav1=1/.test(location.search), nohevc: /[?&]nohevc=1/.test(location.search)})); } catch (e) { WKo = null; } }
 }
 if (WKo) {
   VM = 3;
@@ -389,7 +459,7 @@ if (WKo) {
     else if (m.t === "fallo") { window.__vidFallo = "hilo " + m.por; WKo.terminate(); WKo = null; VM = 0; lw.remove(); if (VID_OK) vidIntro(); else webpIntro(); }
   };
   WKo.postMessage({t: "obj", v: objetivo});
-} else if (VID_OK) vidIntro(); else webpIntro();
+} else if (!PRE.still) { if (VID_OK) vidIntro(); else webpIntro(); }
 
 // ======================================================================== WebGL: sección (resalte por butaca) y panorámica
 const cgl = $("#gl"); let gl = null, GL2 = false;
@@ -405,6 +475,7 @@ void main(){vec2 u=vec2(v.x,1.-v.y)*esc+des;vec3 b=texture2D(tb,u).rgb;vec3 h=te
   lib+=d.r*ok;enF+=ok*step(abs(f-fila),.5)*step(.5,fila);enS+=step(abs(s-sel),.5)*step(.5,sel);}
  lib/=9.;enF/=9.;enS/=9.;
  vec3 o=mix(b,h,lib);
+ o=mix(o,vec3(1.,.86,.43),.36*lib);
  if(${P === "mov" ? "true" : "false"}){
    vec2 px=u*vec2(1080.,1920.);
    float y0=998.6+.112*px.x;
@@ -497,8 +568,7 @@ function ocupadoV() { if (enVuelo()) return true; for (const o of activosV) if (
 const enVuelo = () => estado === "volando" || estado === "girando";
 function pararFondo() { for (const o of [...activosV]) if (!o.urgente && !o.vivo && o.n !== quiere) pausar(o); }
 function irB(url, prio) {
-  return fetch(url, prio ? {priority: prio} : {})
-    .then(r => { if (!r.ok) throw r.status; return r.blob(); }).catch(e => { delete BLOBS[url]; throw e; });
+  return PRE.datei(url,prio).catch(e => { delete BLOBS[url]; throw e; });
 }
 function bombaB() {
   while (bActivo < 1 && colaB.length && !ocupadoV()) {
@@ -636,9 +706,9 @@ function sidEn(cx, cy) {
 // (a menos de 34 px); si no hay ninguna cerca, la que haya debajo ("Taken").
 function sidDedo(cx, cy) {
   const s = sidEn(cx, cy), d = s && BUT_DATA.asientos[s];
-  if (d && d[4] && info.seat[s]) return s;
+  if (d && d[4]) return s;
   const e = encaje(); let mejor = 0, dm = 34;
-  for (const [t, u, v] of secS.libresPx || []) { if (!info.seat[t]) continue;
+  for (const [t, u, v] of secS.libresPx || []) { if (!BUT_DATA.asientos[t]?.[4]) continue;
     const dd = Math.hypot(e.x + u * info.ancho * e.s - cx, e.y + v * info.alto * e.s - cy); if (dd < dm) { dm = dd; mejor = t; } }
   return mejor || s;
 }
@@ -655,7 +725,7 @@ function pintarSeccion() {
 // ---- panorámica desde la butaca: el giro hacia la pista y mirar alrededor (al pasar, solo se bajan sus ficheros)
 // 23-nov: muchas butacas libres por bloque; todas usan el vuelo y la panorámica de la cabeza de su bloque (rep)
 const R = s => (info.seat[s] && info.seat[s].rep) || s;
-const archivosPano = sid => [0, 1, 2].map(k => `pano/p${R(sid)}_${k}.webp?v=5`);
+const archivosPano = sid => [0, 1, 2].map(k => `pano/p${R(sid)}_${k}.webp?v=10`);
 function prepararPano(sid, prio) {if(String(sid)!=="870")return; for (const u of archivosPano(sid)) blobDe(u, prio).catch(() => {}); }
 let PANO_GPU = null;          // {sid, p}: la única panorámica en la tarjeta (cada una son 3 texturas de 4096)
 function cargarPano(sid) {
@@ -678,6 +748,8 @@ function fovs(focal) {        // mismo encuadre que el vídeo con object-fit: co
 function pintarPano() {
   if (cgl.width !== TAM.W) tamGL();
   const [tw, th] = fovs(vistaP.focal), q = info.pano;
+  const rand = Math.atan(th) + .0003;
+  vistaP.pitch = Math.max(q.lat0 + rand, Math.min(q.lat1 - rand, vistaP.pitch));
   dibujar(PPANO, {yaw: vistaP.yaw, pitch: vistaP.pitch, tw, th2: th, lon0: q.lon0, lat0: q.lat0, lat1: q.lat1},
     [["t0", pano[0]], ["t1", pano[1]], ["t2", pano[2]]]);
 }
@@ -704,7 +776,7 @@ const prep = {n: null, el: null};             // el que espera preparado
 let quiere = null;                            // el vuelo que más probablemente viene ahora
 const videos = {}, colaV = [], activosV = new Set(), MAXV = 2;
 const PRESUP_V = (tactil || (navigator.deviceMemory || 8) <= 4) ? 170e6 : 2.2e9;    // bytes de vídeo en memoria
-function vidDe(n) { return videos[n] || (videos[n] = {n, url: `${P}/${n}.mp4?v=9`, trozos: [], bytes: 0, total: 0, blob: null, ctrl: null, prio: 0, uso: 0, urgente: false, t0: 0, b0: 0, listo: null, _ok: null}); }
+function vidDe(n) { return videos[n] || (videos[n] = {n, url: `${P}/${P==="esc" && PRE.leichteFahrt ? "leicht/" : ""}${n}.mp4?v=11`, trozos: [], bytes: 0, total: 0, blob: null, ctrl: null, prio: 0, uso: 0, urgente: false, t0: 0, b0: 0, listo: null, _ok: null}); }
 function memV() { let m = 0; for (const n in videos) { const v = videos[n]; m += v.blob ? v.total : v.bytes; } return m; }
 function hacerSitio() {       // pasado el presupuesto, suelta los vídeos bajados que hace más que no se piden
   let m = memV(); if (m <= PRESUP_V) return;
@@ -848,12 +920,20 @@ function vivo(v, el) {
   S.dar = (off, ch) => {          // (un trozo que llega; lo repetido de una descarga que volvió a empezar se salta)
     const fin = off + ch.length; if (fin <= S.fed) return mirar();
     if (off > S.fed) return roto();
-    S.cola.push(off < S.fed ? ch.subarray(S.fed - off) : ch); S.fed = fin; abrir(); bomba(); mirar();
+    zuletztDaten = performance.now(); S.cola.push(off < S.fed ? ch.subarray(S.fed - off) : ch); S.fed = fin; abrir(); bomba(); mirar();
   };
   S.acabar = () => { S.fin = true; bomba(); mirar(); };
   ms.addEventListener("sourceopen", abrir);
   if (window.ManagedMediaSource && MSC === window.ManagedMediaSource) el.disableRemotePlayback = true;
-  setTimeout(() => { if (ms.readyState === "closed") roto(); }, 2500);     // MediaSource que no abre (un navegador raro): fuera
+  
+  let zuletztDaten = performance.now();
+  function datenfrist() {
+    if (S.ya) return;
+    const rest = 2500 - (performance.now() - zuletztDaten);
+    if (ms.readyState === "closed" || rest <= 0) return roto();
+    setTimeout(datenfrist, Math.ceil(rest));
+  }
+  setTimeout(datenfrist, 2500);     // MediaSource que no abre (un navegador raro): fuera
   v.vivo = S;
   let o = 0; for (const c of v.trozos) { S.dar(o, c); o += c.length; }       // lo que ya había bajado entra primero
   return S;
@@ -934,9 +1014,13 @@ function progreso() { if (document.documentElement.scrollHeight - innerHeight - 
 function alScroll() {
   if (estado !== "tunel" && estado !== "pista") return;
   const p = progreso();
+  if (PRE.still && p > 0 && p < 1) {
+    window.scrollTo(0, estado === 'pista' ? 0 : document.documentElement.scrollHeight);
+    return;
+  }
   objetivo = fotogramaDe(p); ultMov = performance.now(); if (WKo) WKo.postMessage({t: "obj", v: objetivo});
   $("#portada").classList.toggle("fuera", p > 0.06); $("#baja").classList.toggle("fuera", p > 0.02);
-  if (p > 0.4) pedirCapas();
+  if (p > 0.4) pedirCapas(); stadionPlanFrist(p);
   if (p <= 0.992) {
     lumeraDirekt=false; clearTimeout(alScroll.nachlauf); alScroll.nachlauf=0;
   } else if (!lumeraDirekt && estado === 'tunel' && cur < N - 1.5 && !alScroll.nachlauf) {
@@ -945,7 +1029,7 @@ function alScroll() {
       try { await base.decode(); } catch { alScroll.nachlauf=0; return; }
       if (progreso() <= 0.992 || estado !== 'tunel') return;
       lumeraDirekt=true; alScroll();
-    }, 2800);
+    }, PRE.still ? 0 : 2800);
   }
   const enPista = p > 0.992 && base.naturalWidth > 0 && (lumeraDirekt || cur >= N - 1.5);      // (la pista sale cuando la película ha llegado al final, no antes)
   if (enPista && estado === "tunel") { pedirCapas(); estado = "pista"; base.classList.add("ver"); introBajada(); fondo(); secH = undefined; marcoCero(); ponerSec(null); }
@@ -1049,7 +1133,9 @@ function etiquetaSec(id) {
   $("#e-a").textContent = x.nombre;
   $("#e-b").textContent = x.libres ? `${x.libres} seat${x.libres > 1 ? "s" : ""} from ${dinero(x.desde)}` : "See the seats";
   etiqueta.classList.remove("vendida"); etiqueta.classList.add("sec", "ver");
-  etiqueta.style.left = Math.min(w - 120, Math.max(120, ex)) + "px"; etiqueta.style.top = Math.max(80, ey) + "px";
+  
+    stadionTipp(id === 'l107' ? 0 : -1);
+    lumeraEtikett(ex,ey);
 }
 function avisoElegir() {
   if (!avisoPista || estado !== "pista" || secH) return;
@@ -1076,12 +1162,22 @@ function secRaton(cx, cy) {      // ratón en la pista: la sección de debajo o 
   if (z) { clearTimeout(tNada); tNada = 0; ponerSec(z); }
   else if (secH && !tNada) tNada = setTimeout(() => { tNada = 0; if (estado === "pista") ponerSec(null); }, ESPERA_NADA);
 }
-function textoAsiento(b) {      // b = [sec, fila, num, precio, libre, zona, sección]
+function textoAsiento(b) { if (b[6] === "l107") return stadionPlatz(b);      // b = [sec, fila, num, precio, libre, zona, sección]
   if (b[5] === "courtside") return `Row ${b[1]} · Seat ${b[2]}`;
   if (b[5] === "suites") return `Box ${b[0]} · Seat ${b[2]}`;
   return `Section ${b[0]} · Row ${b[1]} · Seat ${b[2]}`;
 }
-function ponerEtiqueta(sid, cx, cy) {
+function stadionTipp(i) {
+    const hinweis = document.getElementById('e-b');
+    if (!tactil || i < 0) { delete hinweis.dataset.tipp; return; }
+    hinweis.dataset.tipp = ({
+      de:['Nochmals tippen für die Plätze','Nochmals tippen für den Rundblick'],
+      fr:['Touchez encore pour voir les places','Touchez encore pour voir le panorama'],
+      it:['Tocchi di nuovo per i posti','Tocchi di nuovo per il panorama'],
+      en:['Tap again to see seats','Tap again for the panorama']
+    })[window.SWI.l][i];
+  }
+  function ponerEtiqueta(sid, cx, cy) {
   const b = sid && BUT_DATA && BUT_DATA.asientos[sid];
   etiqueta.classList.remove("sec");
   if (!b) { etiqueta.classList.remove("ver"); return; }
@@ -1089,8 +1185,10 @@ function ponerEtiqueta(sid, cx, cy) {
   $("#e-b").textContent = b[4] ? `${dinero(b[3])} · Available` : "Taken";
   etiqueta.classList.toggle("vendida", !b[4]);
   etiqueta.dataset.blick = stadionSitzinfo(sid);
-  const mw = etiqueta.offsetWidth / 2 + 8;          // que no se salga por los lados (en el móvil se cortaba)
-  etiqueta.style.left = Math.min(innerWidth - mw, Math.max(mw, cx)) + "px"; etiqueta.style.top = cy + "px"; etiqueta.classList.add("ver");
+            // que no se salga por los lados (en el móvil se cortaba)
+  
+    stadionTipp(String(sid) === '870' ? 1 : -1);
+    lumeraEtikett(cx,cy); etiqueta.classList.add("ver");
 }
 
 const ZNOM = {lower: "Lower Tier", suites: "Club Boxes", upper: "Upper Tier"};
@@ -1152,11 +1250,19 @@ function lumeraPlatz(b) {
   // Umbruch nur an den Punkten, nie zwischen Wort und Nummer.
   return sektor+'\u00a0'+b[0]+'\u00a0· '+reihe+'\u00a0'+b[1]+'\u00a0· '+(platz+' '+b[2]+' '+lumeraSeite(lumeraLinks.get(b))).replaceAll(' ','\u00a0');
 }
-function lumeraEtikett(x, y) {
+let stadionAnker;
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (stadionAnker && etiqueta.classList.contains('ver')) lumeraEtikett(...stadionAnker);
+  }).observe(etiqueta);
+  function lumeraEtikett(x, y) {
+    stadionAnker = [x,y];
   // Beim ersten Messen darf die vorige Position die verfügbare Breite nicht einschränken.
   const rand = etiqueta.offsetWidth / 2 + 8;
   const mitte = Math.min(innerWidth - rand, Math.max(rand, x));
-  const oben = Math.max(...['swi-liste','swi-demo'].map(id => document.getElementById(id).getBoundingClientRect().bottom));
+  const oben = Math.max(...['swi-liste','swi-sitze','swi-demo'].map(id => {
+    const r = document.getElementById(id).getBoundingClientRect();
+    return r.top < innerHeight/2 ? r.bottom : 0;
+  }));
   etiqueta.style.left = mitte + 'px';
   etiqueta.style.top = y + 'px';
   etiqueta.style.setProperty('--sitz-x', (x - mitte) + 'px');
@@ -1204,7 +1310,7 @@ function lumeraPlanLaden() {
     if (estado === 'tunel' && progreso() > .992) alScroll();
     return true;
   }).catch(() => {
-    stadionFehlt(0);
+    if (base.complete && !base.naturalWidth) stadionFehlt(0);
     return false;
   });
   return lumeraLauf;
@@ -1415,14 +1521,41 @@ function lumeraPlanLaden() {
   plan();
 })();
 
-    // Nur der Platz mit vollständiger Ansicht erhält eine Panoramataste.
+    // Die drei Blöcke in 107 wiederholen Reihe und Nummer. Die geprüften Masken
+// zeigen bei gleicher Nummer von links nach rechts absteigende Sitzschlüssel.
+const stadionPositionen = new WeakMap();
+function stadionPlatz(b, mitSektor = true) {
+  if (!stadionPositionen.has(b)) {
+    const gruppen = new Map();
+    for (const [id,a] of Object.entries(BUT_DATA.asientos)) {
+      if (a[6] !== 'l107') continue;
+      const k = a[1] + '/' + a[2];
+      if (!gruppen.has(k)) gruppen.set(k, []);
+      gruppen.get(k).push(+id);
+    }
+    for (const gruppe of gruppen.values()) gruppe.sort((a,b)=>b-a).forEach((id,i) => {
+      stadionPositionen.set(BUT_DATA.asientos[id],i);
+    });
+  }
+  const [sektor,reihe,platz,...lage] = ({
+    de:['Sektor','Reihe','Platz','links','Mitte','rechts'],
+    fr:['Secteur','Rangée','Place','à gauche','au centre','à droite'],
+    it:['Settore','Fila','Posto','a sinistra','al centro','a destra'],
+    en:['Section','Row','Seat','left','centre','right']
+  })[window.SWI.l];
+  const teile = [reihe+' '+b[1], platz+' '+b[2], lage[stadionPositionen.get(b)]];
+  if (mitSektor) teile.unshift(sektor+' '+b[0]);
+  return teile.map(s=>s.replaceAll(' ','\u00a0')).join(' · ');
+}
+
+// Nur der Platz mit vollständiger Ansicht erhält eine Panoramataste.
 var wiederherstellen = false;
 (() => {
   const sprache = window.SWI.l, t = ({
-    de: ['Rundblick','Vergrössern','Verkleinern','Zum Spielfeld ausrichten','Pfeiltasten ändern die Blickrichtung.','Sitzplätze','Schliessen','Die drei goldenen Plätze sind Beispiele. Nur Reihe 2, Platz 22 bietet einen Rundblick.','Reihe','Platz','Nur Preis','Zurück zum Plan','Vollbild','Zurück'],
-    fr: ['Panorama','Agrandir','Réduire','Recentrer sur le terrain','Utilisez les flèches pour orienter la vue.','Places','Fermer','Les trois places dorées sont des exemples. Seule la place 22 du rang 2 offre une vue panoramique.','Rang','Place','Prix uniquement','Retour au plan','Plein écran','Retour'],
-    it: ['Panorama','Ingrandire','Ridurre','Centrare sul campo','Usi le frecce per orientare la vista.','Posti','Chiudi','I tre posti dorati sono esempi. Solo il posto 22 della fila 2 offre una vista panoramica.','Fila','Posto','Solo prezzo','Torna alla mappa','Schermo intero','Indietro'],
-    en: ['Panorama','Zoom in','Zoom out','Face the pitch','Use the arrow keys to look around.','Seats','Close','The three gold seats are examples. Only row 2, seat 22 has a panoramic view.','Row','Seat','Price only','Back to map','Full screen','Back']
+    de: ['Rundblick','Vergrössern','Verkleinern','Zum Spielfeld ausrichten','Pfeiltasten ändern die Blickrichtung.','Sitzplätze','Schliessen','Die drei goldenen Plätze sind Beispiele. Nur Platz 22 in der Mitte von Reihe 2 bietet einen Rundblick.','Reihe','Platz','Nur Preis','Zurück zum Plan','Vollbild','Zurück'],
+    fr: ['Panorama','Agrandir','Réduire','Recentrer sur le terrain','Utilisez les flèches pour orienter la vue.','Places','Fermer','Les trois places dorées sont des exemples. Seule la place 22 au centre de la rangée 2 offre une vue panoramique.','Rangée','Place','Prix uniquement','Retour au plan','Plein écran','Retour'],
+    it: ['Panorama','Ingrandire','Ridurre','Centrare sul campo','Usi le frecce per orientare la vista.','Posti','Chiudi','I tre posti dorati sono esempi. Solo il posto 22 al centro della fila 2 offre una vista panoramica.','Fila','Posto','Solo prezzo','Torna alla mappa','Schermo intero','Indietro'],
+    en: ['Panorama','Zoom in','Zoom out','Face the pitch','Use the arrow keys to look around.','Seats','Close','The three gold seats are examples. Only seat 22 in the centre of row 2 has a panoramic view.','Row','Seat','Price only','Back to map','Full screen','Back']
   })[sprache];
   const knopf = (text,titel,aktion) => {
     const b = document.createElement('button');
@@ -1443,9 +1576,9 @@ var wiederherstellen = false;
       block.append(zu,kopf,p);
       for (const [sid,a] of Object.entries(BUT_DATA.asientos).filter(([,a])=>a[4] && a[6]===secZ)) {
         const blick = String(sid)==='870';
-        const text = t[8]+' '+a[1]+', '+t[9]+' '+a[2]+' · CHF '+a[3];
+        const text = stadionPlatz(a,false)+' · CHF\u00a0'+a[3];
         const opt = blick ? knopf(text,text+' · '+t[0],()=>{block.close();irAsiento(sid);}) : document.createElement('div');
-        opt.className='preis';
+        opt.className='preis'; opt.dataset.sitz=sid;
         const unter=document.createElement('small'); unter.textContent=blick?t[0]:t[10];
         opt.textContent=text; opt.appendChild(unter); block.appendChild(opt);
       }
@@ -1503,6 +1636,15 @@ var wiederherstellen = false;
       body.stadion-feld #swi-demo{top:max(8px,env(safe-area-inset-top))!important;left:auto!important;right:max(8px,env(safe-area-inset-right));transform:none!important;max-width:63vw!important;font-size:14px!important}
       body.stadion-feld #swi-h{bottom:8px!important;max-width:95vw!important}
     }
+    body.stadion-feld #swi-demo{white-space:pre-line!important;padding:5px 12px!important}
+    #capsula .b b{white-space:nowrap}
+    body.stadion-feld #swi-demo,#swi-plaetze,#swi-plaetze button,#swi-sitze,#etiqueta .b[data-tipp]::after{font-family:system-ui,Arial,sans-serif}
+    #capsula.asiento .a,#etiqueta .a{white-space:normal;line-height:1.3}
+    #etiqueta.sec{width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:normal}
+    #etiqueta.sec::after{left:clamp(10px,calc(50% + var(--sitz-x,0px)),100% - 10px)}
+    #etiqueta.sec.lumera-unten{transform:translate(-50%,12px)}
+    #etiqueta.sec.lumera-unten::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+    #etiqueta .b[data-tipp]::after{content:attr(data-tipp);display:block;font:600 13px/1.35 system-ui;color:white;text-transform:none;letter-spacing:0;margin-top:3px}
     #capsula .boton{min-height:44px;white-space:nowrap}
     @media(max-width:1024px){
       #capsula.ver.asiento,#capsula.ver.seccion{left:12px;right:12px;max-width:calc(100% - 24px);transform:none;flex-wrap:wrap;padding:12px;gap:8px;white-space:normal;border-radius:24px}
@@ -1663,6 +1805,16 @@ stadionStil.textContent = `
 `;
 document.head.append(stadionStil);
 document.body.append(stadionNeu);
+let planTimer;
+function stadionPlanFrist(p) {
+  if (p <= .992 || base.naturalWidth || estado !== 'tunel') {
+    clearTimeout(planTimer); planTimer = 0;
+    return;
+  }
+  if (!planTimer) planTimer = setTimeout(() => {
+    if (!base.naturalWidth && estado === 'tunel' && progreso() > .992) stadionFehlt(0);
+  }, 11000);
+}
 function stadionFehlt(n) {
   lumeraWarten();
   stadionNeu.textContent = ({
@@ -1675,7 +1827,12 @@ function stadionFehlt(n) {
   stadionNeu.focus({preventScroll:true});
   stadionNeu.onclick = () => {
     stadionNeu.hidden = true;
-    if (n === 0) lumeraLauf = null;
+    if (n === 0) {
+      clearTimeout(planTimer); planTimer = 0;
+      lumeraLauf = null;
+      base.src = P + '/base.webp?v=5&versuch=' + Date.now();
+      stadionPlanFrist(progreso());
+    }
     document.getElementById('swi-demo').click();
   };
 }
@@ -1782,8 +1939,8 @@ escena.addEventListener("pointermove", e => {
   if (estado === "pista" && e.pointerType === "mouse") secRaton(e.clientX, e.clientY);
   if (estado === "seccion" && e.pointerType === "mouse") {
     const s = sidEn(e.clientX, e.clientY);
-    if (s !== hoverSid) { hoverSid = s; pintarSeccion(); const b = s && BUT_DATA.asientos[s]; escena.classList.toggle("mano", !!(b && b[4] && info.seat[s]));
-      if (b && b[4] && info.seat[s]) { anticipar("va_" + R(s), 1); prepararPano(s, "high"); } }
+    if (s !== hoverSid) { hoverSid = s; pintarSeccion(); const b = s && BUT_DATA.asientos[s]; escena.classList.toggle("mano", String(s) === "870" && !!(b && b[4] && info.seat[s]));
+      if (String(s) === "870" && b && b[4] && info.seat[s]) { anticipar("va_" + R(s), 1); prepararPano(s, "high"); } }
     ponerEtiqueta(s, e.clientX, e.clientY);
   }
   if (estado === "asiento" && arr) {
@@ -1814,8 +1971,8 @@ escena.addEventListener("click", e => {
     if (tactil && s !== hoverSid) { hoverSid = s; pintarSeccion();
       const c_ = (secS.libresPx || []).find(x => x[0] === s), en = encaje();      // la etiqueta sobre la butaca, no sobre el dedo
       ponerEtiqueta(s, c_ ? en.x + c_[1] * info.ancho * en.s : e.clientX, c_ ? en.y + c_[2] * info.alto * en.s : e.clientY);
-      if (b && b[4] && info.seat[s]) { anticipar("va_" + R(s), 2); prepararPano(s, "high"); } return; }
-    if (b && b[4] && info.seat[s]) irAsiento(s);
+      if (String(s) === "870" && b && b[4] && info.seat[s]) { anticipar("va_" + R(s), 2); prepararPano(s, "high"); } return; }
+    if (String(s) === "870" && b && b[4] && info.seat[s]) irAsiento(s);
   }
 });
 // (al final, con todo declarado: si la página abre ya abajo, alScroll llega a la pista sin tropezar)
@@ -1843,7 +2000,7 @@ let tPrev = performance.now();
     const d = Math.min(objetivo, tope) - cur;
     if (estado === "tunel" && objetivo >= N - 1.01 && cur >= N - 1.5) alScroll();
     if (Math.abs(d) > 0.01) { dir = d > 0 ? 1 : -1; cur += d * (1 - Math.exp(-dt * 9)); if (Math.abs(d) < 0.02) cur += d; }
-    pedir(); pintarIntro(); }
+    if (!PRE.still && !lumeraDirekt) { pedir(); pintarIntro(); } }
   }
   if (estado === "pista") pasoMarco(dt);
   if (estado === "seccion") { const o = hoverSid ? 1 : 0;
