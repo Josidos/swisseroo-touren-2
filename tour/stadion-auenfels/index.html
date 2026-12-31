@@ -1130,6 +1130,38 @@ function lumeraGroesse() {
   if (estado !== 'tunel') lumeraEnde();
 }
 addEventListener('resize', lumeraGroesse);
+// Kartenansicht in Sektor 107. Beide Hälften zählen von 1 bis 13.
+// Die kleinere numerische ID eines Paares liegt in beiden Masken rechts.
+function lumeraSeite(links) {
+  return ({de:['links','rechts'], fr:['à gauche','à droite'], it:['a sinistra','a destra'], en:['left','right']})[window.SWI.l][links ? 0 : 1];
+}
+const lumeraLinks = new WeakMap();
+function lumeraPlatz(b) {
+  if (!lumeraLinks.has(b)) {
+    const nummern = new Set();
+    for (const d of Object.values(BUT_DATA.asientos)) {
+      if (d[6] !== 'l107') continue;
+      const nr = d[1] + '/' + d[2];
+      lumeraLinks.set(d, nummern.has(nr));
+      nummern.add(nr);
+    }
+  }
+  const [sektor, reihe, platz] = ({
+    de:['Sektor','Reihe','Platz'],fr:['Section','Rang','Place'],it:['Settore','Fila','Posto'],en:['Section','Row','Seat']
+  })[window.SWI.l];
+  // Umbruch nur an den Punkten, nie zwischen Wort und Nummer.
+  return sektor+'\u00a0'+b[0]+'\u00a0· '+reihe+'\u00a0'+b[1]+'\u00a0· '+(platz+' '+b[2]+' '+lumeraSeite(lumeraLinks.get(b))).replaceAll(' ','\u00a0');
+}
+function lumeraEtikett(x, y) {
+  // Beim ersten Messen darf die vorige Position die verfügbare Breite nicht einschränken.
+  const rand = etiqueta.offsetWidth / 2 + 8;
+  const mitte = Math.min(innerWidth - rand, Math.max(rand, x));
+  const oben = Math.max(...['swi-liste','swi-demo'].map(id => document.getElementById(id).getBoundingClientRect().bottom));
+  etiqueta.style.left = mitte + 'px';
+  etiqueta.style.top = y + 'px';
+  etiqueta.style.setProperty('--sitz-x', (x - mitte) + 'px');
+  etiqueta.classList.toggle('lumera-unten', y - etiqueta.offsetHeight - 18 < oben + 4);
+}
 function lumeraHinweis(art, name) {
   window.SWI.hinweis(art);
   const text = document.querySelector('#swi-h span');
@@ -1189,11 +1221,13 @@ function lumeraPlanLaden() {
   });
   const l = new URLSearchParams(location.search).get('l');
   const [plaetze, muster, nurInfo] = ({
-    de: ['Plätze','Rundblick von Reihe 1, Platz 7.','Ohne Rundblick'],
-    fr: ['Places','Vue depuis le rang 1, place 7.','Sans vue panoramique'],
-    it: ['Posti','Vista dalla fila 1, posto 7.','Senza panoramica'],
-    en: ['Seats','View from row 1, seat 7.','No panoramic view']
-  })[l] || ['Plätze','Rundblick von Reihe 1, Platz 7.','Ohne Rundblick'];
+    de: ['Plätze','Rundblick von Reihe 1, Platz 7 links.','Ohne Rundblick'],
+    fr: ['Places','Vue depuis le rang 1, place 7 à gauche.','Sans vue panoramique'],
+    it: ['Posti','Vista dalla fila 1, posto 7 a sinistra.','Senza panoramica'],
+    en: ['Seats','View from row 1, seat 7 on the left.','No panoramic view']
+  })[l] || ['Plätze','Rundblick von Reihe 1, Platz 7 links.','Ohne Rundblick'];
+  // Der Plan dient auch Stadion Auenfels und Valdorin Arena, dort ist der begehbare Platz ein anderer.
+  const musterText = window.SWI.id === 'lumera-arena' ? muster : '';
   const [titel, schliessen, infoText, ab, begehbar] = ({
     de: ['Sektoren','Schliessen','In diesem Beispiel können Sie Sektor 107 betreten.','ab','Begehbar'],
     fr: ['Secteurs','Fermer','Dans cet exemple, vous pouvez visiter le secteur 107.','dès','Visitable'],
@@ -1223,7 +1257,7 @@ function lumeraPlanLaden() {
     if (estado !== 'pista') return;
     const sitze = estado === 'seccion';
     h.textContent = sitze ? plaetze : titel;
-    hinweis.textContent = sitze ? muster : infoText;
+    hinweis.textContent = sitze ? musterText : infoText;
     if (sitze) zeigeSitze();
     else g.replaceChildren(...bereiche);
     const vor = document.getElementById('swi-h');
@@ -1270,6 +1304,48 @@ function lumeraPlanLaden() {
     }
   }
   const style = el('style', `
+    @media(max-height:500px) and (orientation:landscape){
+      #capsula.seccion{left:auto;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));max-width:58vw;box-sizing:border-box;transform:none;padding:6px 6px 6px 18px;gap:10px}
+      #capsula.seccion .txt{white-space:normal;min-width:0}
+      #capsula.seccion #p-sec{display:none}
+      #capsula.seccion #a-pista{min-height:44px;flex:none}
+    }
+    #billete{box-sizing:border-box;overflow:auto;align-items:safe center;justify-items:safe center}
+    #billete.ver .cerrar{opacity:1;animation:none!important}
+    #billete .cerrar:focus-visible{outline-offset:-5px!important}
+    @media(max-width:640px){
+      #billete{padding:8px}
+      #billete .tkcaja{gap:10px}
+      #billete .tk .datos{column-gap:7px}
+      #billete .tk .info{padding:16px}
+      #billete .tk .datos b{white-space:nowrap;font-size:17px}
+    }
+    @media(max-width:640px) and (max-height:540px){
+      #billete .tk{--py:calc(100% - 156px)}
+      #billete .tk .talon{height:156px;justify-content:flex-start;align-items:flex-start;padding:18px}
+      #billete .tk .qr{width:84px;height:84px}
+      #billete .tk .sello{bottom:15px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #billete,#billete.ver .tk,#billete.ver .entra,#billete .sello{animation:none!important;transition:none!important}
+      #billete.ver .tk,#billete.ver .entra{opacity:1!important;transform:none!important}
+      #billete.sellado .sello{opacity:1!important;transform:rotate(-8deg)!important}
+    }
+    #tk-datos b small{display:block;font:600 12px/1.25 Arial,sans-serif;letter-spacing:normal}
+    #etiqueta:not(.sec)::after{left:clamp(10px,calc(50% + var(--sitz-x,0px)),100% - 10px)}
+    #etiqueta.lumera-unten:not(.sec){transform:translate(-50%,18px)}
+    #etiqueta.lumera-unten:not(.sec)::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+    #etiqueta:not(.sec){width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:normal;text-wrap:balance}
+    #capsula.asiento #c-a{white-space:normal;text-wrap:balance;line-height:1.3;letter-spacing:.06em}
+    @media(min-width:741px){
+      #capsula.asiento{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
+      #capsula.asiento .txt{min-width:0}
+      #capsula.asiento .boton{flex:none}
+    }
+    @media(max-width:740px){
+      body.lumera-sektion #swi-demo{max-width:calc(100vw - 116px)!important;white-space:normal!important;line-height:1.1!important}
+      #capsula.asiento #c-a{max-width:calc(100vw - 72px)}
+    }
     #escena #base{object-fit:contain;background:#060709}
     #swi-warten:not([hidden]){position:fixed;z-index:202;bottom:12%;left:50%;transform:translateX(-50%);border:1px solid #d2b484;border-radius:24px;background:#15111df5;color:#fff;padding:12px 18px;font:600 16px/1.35 system-ui;white-space:normal;text-align:center;width:max-content;max-width:88vw;box-sizing:border-box;pointer-events:none}
     #swi-liste,#swi-felder button{border:1px solid #736878;color:#fff;background:#18151f;cursor:pointer;font:600 15px/1.25 system-ui;min-height:44px}
